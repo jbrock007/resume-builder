@@ -3,255 +3,378 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bewerbung Studio</title>
+<title>Bewerbung Studio · Lebenslauf und Anschreiben in LaTeX</title>
+<meta name="description" content="Lebenslauf und Anschreiben für Bewerbungen in Deutschland ausfüllen und als gesetztes LaTeX-PDF herunterladen.">
+<meta name="theme-color" content="#F4F1EA">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231C1B19'/%3E%3Cpath d='M10 7h8l5 5v13H10z' fill='%23F4F1EA'/%3E%3Cpath d='M18 7v5h5' fill='%23C9C2B2'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+/* ================================================================
+   Bewerbung Studio, "typesetter's desk"
+   One token system: warm paper ground, ink controls, and the CV's own
+   accent colour (--accent, set from the user's choice) for highlights,
+   so the app and the PDF share one colour.
+   ================================================================ */
 :root{
-  --accent:#1F4E79; --accent-soft:color-mix(in srgb,var(--accent) 10%,#fff); --accent-ring:color-mix(in srgb,var(--accent) 28%,transparent);
-  --bg:#f6f7fb; --panel:#ffffff; --line:#e6e8ef; --line-strong:#d5d9e3; --text:#161b26; --muted:#6b7385; --faint:#9aa1b2;
-  --ai1:#7c3aed; --ai2:#db2777; --ok:#16a34a; --err:#dc2626;
-  --r:12px; --shadow:0 1px 2px rgba(16,24,40,.04),0 4px 16px rgba(16,24,40,.06);
+  --accent:#1F4E79;
+  --accent-soft:color-mix(in srgb,var(--accent) 9%,#fff);
+  --accent-line:color-mix(in srgb,var(--accent) 30%,#fff);
+  --accent-ring:color-mix(in srgb,var(--accent) 24%,transparent);
+
+  --ground:#F4F1EA;      /* app background, warm paper */
+  --desk:#E8E3D8;        /* preview area */
+  --panel:#FFFFFF;
+  --sunk:#FAF8F4;        /* inputs at rest, quiet fills */
+  --ink:#1C1B19;         /* text and primary controls   */
+  --ink-2:#47443D;       /* secondary text, 9.6:1 on white */
+  --ink-3:#6B675D;       /* hints, 5.6:1 on white */
+  --rule:#E5E0D5;
+  --rule-2:#D4CDBE;
+  --ok:#2F7D4F; --warn:#B7791F; --err:#B42318;
+
+  --serif:"Instrument Serif",Georgia,"Times New Roman",serif;
+  --sans:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+
+  --r-s:8px; --r:12px; --r-l:16px;
+  --lift:0 1px 0 rgba(28,27,25,.04),0 6px 18px -6px rgba(28,27,25,.14);
+  --paper-shadow:0 1px 1px rgba(28,27,25,.06),0 10px 24px -8px rgba(28,27,25,.22),0 32px 64px -24px rgba(28,27,25,.28);
+  --ease:cubic-bezier(.2,.7,.2,1);
+  --top:64px;
 }
 *{box-sizing:border-box}
 html,body{height:100%}
-body{margin:0;font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
+body{margin:0;font:14px/1.55 var(--sans);background:var(--ground);color:var(--ink);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 button{font:inherit;color:inherit}
 svg{flex:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.skip{position:absolute;left:12px;top:-60px;background:var(--ink);color:#fff;padding:8px 12px;border-radius:var(--r-s);z-index:100}
+.skip:focus{top:12px}
+
+/* ---------- buttons: step on hover, press on click ---------- */
+.btn,.iconbtn,.ai,.add,.tpl,.sw,.step,.entry-h .tools button,.link{transition:transform .16s var(--ease),background-color .16s,border-color .16s,box-shadow .16s,color .16s}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;cursor:pointer;font-weight:600;letter-spacing:-.005em;box-shadow:0 1px 0 rgba(255,255,255,.12) inset,0 6px 14px -6px rgba(28,27,25,.5)}
+.btn:hover{transform:translateY(-1px);background:#2B2925}
+.btn:active{transform:translateY(1px);box-shadow:0 1px 2px rgba(28,27,25,.3)}
+.btn.accent{background:var(--accent);box-shadow:0 6px 16px -6px var(--accent)}
+.btn.accent:hover{background:color-mix(in srgb,var(--accent) 88%,#000)}
+.iconbtn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--rule-2);background:var(--panel);padding:8px 12px;border-radius:10px;cursor:pointer;font-weight:500;color:var(--ink)}
+.iconbtn:hover{transform:translateY(-1px);border-color:var(--ink-3)}
+.iconbtn:active{transform:translateY(1px)}
+.iconbtn.ghost{border-color:transparent;background:transparent}
+.iconbtn.ghost:hover{background:rgba(28,27,25,.06);border-color:transparent}
+kbd{font:500 11px/1 var(--sans);padding:3px 5px;border-radius:5px;border:1px solid var(--rule-2);border-bottom-width:2px;background:var(--panel);color:var(--ink-2)}
 
 /* ---------- top bar ---------- */
-.top{height:60px;display:flex;align-items:center;gap:14px;padding:0 20px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
-.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;letter-spacing:-.01em;margin-right:auto}
-.logo{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 55%,#7c3aed));display:grid;place-items:center;color:#fff;box-shadow:0 4px 12px var(--accent-ring)}
-.brand small{display:block;font-weight:500;font-size:12px;color:var(--muted);letter-spacing:0}
-.seg{display:inline-flex;background:#eef0f5;border-radius:10px;padding:3px}
-.seg button{border:0;background:transparent;padding:6px 12px;border-radius:8px;cursor:pointer;font-weight:500;color:var(--muted)}
-.seg button.on{background:#fff;color:var(--text);box-shadow:0 1px 3px rgba(16,24,40,.12)}
-.iconbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel);padding:7px 11px;border-radius:10px;cursor:pointer;font-weight:500;color:var(--text);transition:.15s}
-.iconbtn:hover{border-color:var(--line-strong);background:#fafbfd}
-.btn{display:inline-flex;align-items:center;gap:7px;border:0;background:var(--accent);color:#fff;padding:9px 16px;border-radius:10px;cursor:pointer;font-weight:600;box-shadow:0 2px 8px var(--accent-ring);transition:.15s}
-.btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.top{height:var(--top);display:flex;align-items:center;gap:12px;padding:0 20px;background:color-mix(in srgb,var(--ground) 88%,transparent);backdrop-filter:saturate(1.2) blur(10px);border-bottom:1px solid var(--rule);position:sticky;top:0;z-index:20}
+.brand{display:flex;align-items:center;gap:11px;margin-right:auto;min-width:0}
+.mark{width:34px;height:34px;border-radius:10px;background:var(--ink);display:grid;place-items:center;flex:none}
+.mark svg path.fold{fill:var(--accent)}
+.brand-name{font:400 23px/1 var(--serif);letter-spacing:-.01em;white-space:nowrap}
+.brand-name em{font-style:italic;color:var(--ink-3)}
+.brand small{display:block;font:500 11.5px/1.3 var(--sans);color:var(--ink-3);margin-top:3px;letter-spacing:.01em}
+.saved{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-3);padding:0 6px;white-space:nowrap}
+.saved svg{color:var(--ok)}
+.saved.bad svg{color:var(--err)}
+.seg{display:inline-flex;background:rgba(28,27,25,.06);border-radius:10px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;padding:6px 12px;border-radius:8px;cursor:pointer;font-weight:600;font-size:13px;color:var(--ink-3);transition:background-color .16s,color .16s,box-shadow .16s}
+.seg button:hover{color:var(--ink)}
+.seg button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px rgba(28,27,25,.12),0 0 0 1px rgba(28,27,25,.04)}
 
-/* ---------- layout ---------- */
-.app{display:grid;grid-template-columns:230px minmax(0,1fr) minmax(0,1.05fr);height:calc(100vh - 60px)}
-nav.steps{padding:22px 14px;border-right:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;gap:4px;overflow:auto}
-.step{display:flex;align-items:center;gap:11px;border:0;background:transparent;padding:10px 12px;border-radius:10px;cursor:pointer;text-align:left;color:var(--muted);font-weight:500;transition:.15s}
-.step:hover{background:#f3f4f8;color:var(--text)}
-.step .n{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:#f0f1f6;color:var(--muted);font-size:12px;font-weight:600;transition:.15s}
-.step.on{background:var(--accent-soft);color:var(--accent)}
-.step.on .n{background:var(--accent);color:#fff}
-.step.done .n{background:color-mix(in srgb,var(--ok) 14%,#fff);color:var(--ok)}
-.progress{margin-top:auto;padding:14px 12px;border-radius:12px;background:#f7f8fb;border:1px solid var(--line)}
-.progress b{font-size:13px}.progress small{color:var(--muted);font-size:12px}
-.bar{height:6px;border-radius:99px;background:#e7e9f0;margin:8px 0 4px;overflow:hidden}
-.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--accent) 50%,#7c3aed));border-radius:99px;transition:width .4s}
+/* ---------- three columns ---------- */
+.app{display:grid;grid-template-columns:256px minmax(0,1fr) minmax(0,1.08fr);grid-template-rows:minmax(0,1fr);height:calc(100vh - var(--top))}
 
-#form{overflow:auto;padding:28px 32px 80px}
-.page{display:none;max-width:640px;margin:0 auto;animation:fade .25s ease}
-.page.on{display:block}
-@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.page h2{font-size:22px;letter-spacing:-.02em;margin:0 0 4px}
-.page > p.sub{color:var(--muted);margin:0 0 22px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px 18px 16px;margin-bottom:16px;box-shadow:var(--shadow)}
-.card h3{font-size:14px;margin:0 0 12px;display:flex;align-items:center;gap:8px}
-.card h3 .hint{margin-left:auto;font-weight:400}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+/* steps rail */
+nav.steps{padding:20px 14px 16px;border-right:1px solid var(--rule);display:flex;flex-direction:column;gap:2px;overflow:auto}
+.rail-label{font:600 11px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);padding:4px 12px 10px}
+.step{display:flex;align-items:center;gap:12px;border:0;background:transparent;padding:9px 10px;border-radius:12px;cursor:pointer;text-align:left;color:var(--ink-2);position:relative}
+.step:hover{background:rgba(28,27,25,.05)}
+.step .n{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--rule-2);color:var(--ink-3);font-size:12px;font-weight:600;background:var(--ground);transition:background-color .2s,border-color .2s,color .2s}
+.step .lbl{flex:1;min-width:0}
+.step .lbl b{display:block;font-weight:600;font-size:13.5px;color:inherit}
+.step .lbl small{display:block;font-size:11.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.step .cnt{font-size:11px;font-weight:600;color:var(--ink-3);background:rgba(28,27,25,.06);border-radius:99px;padding:2px 7px;min-width:22px;text-align:center}
+.step .cnt:empty{display:none}
+.step.on{background:var(--panel);color:var(--ink);box-shadow:var(--lift)}
+.step.on::before{content:"";position:absolute;left:-14px;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:var(--accent)}
+.step.on .n{background:var(--ink);border-color:var(--ink);color:#fff}
+.step.done .n{background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent);font-size:0}
+.step.done .n::after{content:"";width:10px;height:5px;border:2px solid currentColor;border-top:0;border-right:0;margin-top:-3px;transform:rotate(-45deg);grid-area:1/1}
+.progress{margin-top:auto;padding:14px 12px 4px}
+.progress .row{display:flex;justify-content:space-between;align-items:baseline}
+.progress b{font-size:12.5px;font-weight:600}
+.progress small{color:var(--ink-3);font-size:12px;font-variant-numeric:tabular-nums}
+.bar{height:4px;border-radius:99px;background:var(--rule);margin:9px 0 12px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .5s var(--ease)}
+.keys{font-size:11.5px;color:var(--ink-3);display:grid;gap:6px;border-top:1px solid var(--rule);padding-top:12px}
+.keys span{display:flex;align-items:center;gap:6px}
+
+/* form column */
+#form{overflow:auto;padding:36px 40px 0;scroll-padding-top:20px}
+.page{display:none;max-width:660px;margin:0 auto}
+.page.on{display:block;animation:pageIn .32s var(--ease)}
+@keyframes pageIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.eyebrow{font:600 11px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 12px}
+.page h2{font:400 40px/1.05 var(--serif);letter-spacing:-.015em;margin:0 0 10px}
+.page > p.sub{color:var(--ink-2);margin:0 0 28px;font-size:15px;max-width:54ch}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:var(--r-l);padding:20px 20px 18px;margin-bottom:16px}
+.card h3,.list-title{font-size:14px;font-weight:600;margin:0 0 14px;display:flex;align-items:center;gap:8px;letter-spacing:-.005em}
+.card h3 .hint,.list-title .hint{margin-left:auto;font-weight:400}
+.list-title{margin:30px 0 12px;font:400 24px/1.1 var(--serif)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px}
 .grid .full{grid-column:1/-1}
-.f label{display:block;font-size:12px;font-weight:500;color:var(--muted);margin:0 0 5px}
+.f label{display:block;font-size:12px;font-weight:600;color:var(--ink-2);margin:0 0 6px}
 input:not([type=checkbox]):not([type=color]):not([type=file]),textarea,select{
-  width:100%;padding:9px 11px;border:1px solid var(--line-strong);border-radius:9px;font:inherit;background:#fff;color:var(--text);transition:border-color .15s,box-shadow .15s}
-input::placeholder,textarea::placeholder{color:var(--faint)}
-input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-ring)}
-textarea{min-height:90px;resize:vertical;line-height:1.55}
-.hint{font-size:12px;color:var(--muted)}
-.note{display:flex;gap:10px;align-items:flex-start;background:#f7f8fb;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:12.5px;color:var(--muted);margin-top:12px}
+  width:100%;padding:10px 12px;border:1px solid var(--rule-2);border-radius:10px;font:inherit;background:var(--sunk);color:var(--ink);transition:border-color .16s,box-shadow .16s,background-color .16s}
+input:hover:not(:focus),textarea:hover:not(:focus){border-color:var(--ink-3)}
+input::placeholder,textarea::placeholder{color:#8F8A7E}
+input:focus,textarea:focus,select:focus{outline:none;background:#fff;border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-ring)}
+textarea{min-height:100px;resize:vertical;line-height:1.6}
+.hint{font-size:12px;color:var(--ink-3)}
+.count{display:block;text-align:right;font-size:11.5px;color:var(--ink-3);margin-top:6px;font-variant-numeric:tabular-nums}
+.count.over{color:var(--warn)}
+.note{display:flex;gap:10px;align-items:flex-start;background:var(--sunk);border:1px solid var(--rule);border-radius:10px;padding:11px 13px;font-size:12.5px;color:var(--ink-2);margin-top:14px}
+.note svg{color:var(--ink-3);margin-top:1px}
 
-/* AI buttons */
-.ai-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.ai{display:inline-flex;align-items:center;gap:6px;border:1px solid color-mix(in srgb,var(--ai1) 25%,#fff);background:linear-gradient(#fff,#fff) padding-box;color:var(--ai1);padding:6px 11px;border-radius:99px;cursor:pointer;font-size:12.5px;font-weight:600;transition:.15s}
-.ai:hover{background:color-mix(in srgb,var(--ai1) 7%,#fff);border-color:color-mix(in srgb,var(--ai1) 45%,#fff)}
-.ai.primary{border:0;color:#fff;background:linear-gradient(135deg,var(--ai1),var(--ai2));box-shadow:0 3px 10px color-mix(in srgb,var(--ai1) 30%,transparent)}
-.ai.primary:hover{filter:brightness(1.08)}
-.ai:disabled{opacity:.55;cursor:wait}
+/* writing helper buttons (AI): ink, not a gradient */
+.ai-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.ai{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--rule-2);background:var(--panel);color:var(--ink);padding:7px 12px;border-radius:99px;cursor:pointer;font-size:12.5px;font-weight:600}
+.ai:hover{transform:translateY(-1px);border-color:var(--ink-3)}
+.ai:active{transform:translateY(1px)}
+.ai.primary{border-color:var(--ink);background:var(--ink);color:#fff}
+.ai.primary:hover{background:#2B2925}
+.ai .sp{display:inline-grid;place-items:center;width:14px;height:14px}
+.ai:disabled{opacity:.6;cursor:wait;transform:none}
 .ai .spin{display:none;width:12px;height:12px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:rot .7s linear infinite}
 .ai:disabled .spin{display:inline-block}.ai:disabled .sp{display:none}
 @keyframes rot{to{transform:rotate(360deg)}}
 
-/* template picker */
-.tpls{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-.tpl{border:1.5px solid var(--line);border-radius:12px;padding:10px;cursor:pointer;background:#fff;text-align:left;transition:.15s;position:relative}
-.tpl:hover{border-color:var(--line-strong);transform:translateY(-2px);box-shadow:var(--shadow)}
+/* template picker: real page thumbnails */
+.tpls{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.tpl{border:1px solid var(--rule);border-radius:14px;padding:8px 8px 11px;cursor:pointer;background:var(--panel);text-align:left;position:relative}
+.tpl:hover{transform:translateY(-2px);border-color:var(--rule-2);box-shadow:var(--lift)}
+.tpl:active{transform:translateY(0)}
 .tpl.on{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-ring)}
-.tpl.on::after{content:"✓";position:absolute;top:8px;right:8px;width:20px;height:20px;border-radius:50%;background:var(--accent);color:#fff;font-size:11px;display:grid;place-items:center;font-weight:700}
-.tpl b{display:block;font-size:13px;margin-top:9px}.tpl small{color:var(--muted);font-size:11.5px;line-height:1.35;display:block}
-.mini.img{padding:0;background:#fff}.mini.img img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
-.tag{font-style:normal;font-size:10px;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:1px 6px;border-radius:99px;vertical-align:1px;white-space:nowrap}
-.mini{aspect-ratio:210/297;border-radius:6px;background:#fff;border:1px solid var(--line);overflow:hidden;position:relative;padding:9%}
-.mini i{display:block;height:4%;border-radius:2px;background:#e3e6ee;margin-bottom:5%}
-.mini .h{background:var(--accent);height:6%;width:55%}
-.mini .s{background:var(--accent);opacity:.75;height:3%;width:35%;margin-top:9%}
-.mini .ph{position:absolute;top:8%;right:9%;width:22%;height:20%;background:#dfe3ea;border-radius:3px;margin:0}
-.mini.side{padding:0;display:grid;grid-template-columns:34% 1fr}
-.mini.side .l{background:var(--accent-soft);padding:14% 12%}.mini.side .r{padding:14% 12%}
-.mini.side .ph{position:static;width:70%;height:auto;aspect-ratio:1;border-radius:50%;margin:0 auto 18%}
-.mini .addr{width:45%;margin-top:18%}
-.mini .date{width:25%;margin-left:auto}
-.mini .band{position:absolute;left:0;right:0;top:0;height:5%;background:var(--accent);margin:0;border-radius:0}
+.tpl.on::after{content:"";position:absolute;top:14px;right:14px;width:22px;height:22px;border-radius:50%;background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12 4 4 8-8'/%3E%3C/svg%3E") center/13px no-repeat;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.tpl b{display:block;font-size:13px;font-weight:600;margin:10px 3px 1px}
+.tpl small{color:var(--ink-3);font-size:11.5px;line-height:1.35;display:block;margin:0 3px}
+.mini{aspect-ratio:210/297;border-radius:7px;background:#fff;border:1px solid var(--rule);overflow:hidden;position:relative}
+.mini.img img{width:100%;height:100%;object-fit:cover;object-position:top;display:block;transition:transform .35s var(--ease)}
+.tpl:hover .mini.img img{transform:scale(1.025)}
+.tag{font-style:normal;font-size:10px;font-weight:600;color:var(--ink-2);background:rgba(28,27,25,.07);padding:2px 6px;border-radius:99px;vertical-align:1px;white-space:nowrap}
 
-.swatches{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.sw{width:28px;height:28px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line-strong);cursor:pointer;transition:.15s}
-.sw:hover{transform:scale(1.1)}.sw.on{box-shadow:0 0 0 2px var(--text)}
-.swatches input[type=color]{width:30px;height:30px;border:0;padding:0;background:none;cursor:pointer}
+.swatches{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sw{width:30px;height:30px;border-radius:50%;border:3px solid var(--panel);box-shadow:0 0 0 1px var(--rule-2);cursor:pointer}
+.sw:hover{transform:scale(1.08)}.sw.on{box-shadow:0 0 0 2px var(--ink)}
+.swatches input[type=color]{width:34px;height:34px;border:1px dashed var(--rule-2);border-radius:50%;padding:3px;background:none;cursor:pointer}
+.swatches input[type=color]::-webkit-color-swatch-wrapper{padding:0}.swatches input[type=color]::-webkit-color-swatch{border:0;border-radius:50%}
 
-.toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
-.toggle:first-of-type{border-top:0}
-.toggle span b{display:block;font-weight:500}.toggle span small{color:var(--muted);font-size:12px}
-.switch{appearance:none;width:38px;height:22px;border-radius:99px;background:#d6d9e2;position:relative;cursor:pointer;transition:.2s;flex:none}
-.switch::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:.2s}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--rule);cursor:pointer}
+.toggle:first-of-type{border-top:0;padding-top:0}
+.toggle span b{display:block;font-weight:600}.toggle span small{color:var(--ink-3);font-size:12px}
+.switch{appearance:none;width:40px;height:24px;border-radius:99px;background:var(--rule-2);position:relative;cursor:pointer;transition:background-color .2s;flex:none;margin:0}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .2s var(--ease)}
 .switch:checked{background:var(--accent)}.switch:checked::after{left:19px}
 
 /* uploads */
-.upload{display:flex;align-items:center;gap:14px}
-.drop{width:84px;height:108px;border-radius:10px;border:1.5px dashed var(--line-strong);display:grid;place-items:center;background:#fafbfd center/cover no-repeat;color:var(--faint);cursor:pointer;transition:.15s;flex:none}
-.drop.sig{width:150px;height:64px;background-size:contain}
-.drop:hover{border-color:var(--accent);color:var(--accent)}
-.drop.has{border-style:solid;color:transparent}
+.upload{display:flex;align-items:center;gap:16px}
+.drop{width:92px;height:118px;border-radius:12px;border:1.5px dashed var(--rule-2);display:grid;place-items:center;background:var(--sunk) center/cover no-repeat;color:var(--ink-3);cursor:pointer;transition:border-color .16s,color .16s,transform .16s var(--ease);flex:none;font-size:12px;font-weight:600}
+.drop.sig{width:160px;height:66px;background-size:contain}
+.drop:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-1px)}
+.drop.has{border:1px solid var(--rule);color:transparent;background-color:#fff}
+.drop.drag{border-color:var(--accent);background-color:var(--accent-soft);color:var(--accent)}
 .upload .acts{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
-.link{border:0;background:none;color:var(--accent);cursor:pointer;padding:0;font-weight:500;font-size:13px}
+.upload .acts b{font-weight:600}
+.link{border:0;background:none;color:var(--accent);cursor:pointer;padding:0;font-weight:600;font-size:13px;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:3px}
+.link:hover{text-decoration-color:currentColor}
 .link.danger{color:var(--err)}
 
 /* repeatable entries */
-.entry{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);margin-bottom:12px;box-shadow:var(--shadow);overflow:hidden}
-.entry-h{display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;user-select:none}
-.entry-h .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none}
-.entry-h .t{flex:1;min-width:0}.entry-h .t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.entry-h .t small{color:var(--muted);font-size:12px}
+.entry{background:var(--panel);border:1px solid var(--rule);border-radius:var(--r-l);margin-bottom:10px;overflow:hidden;transition:box-shadow .2s,border-color .2s,transform .16s var(--ease)}
+.entry:not(.open):hover{transform:translateY(-2px);box-shadow:var(--lift);border-color:var(--rule-2)}
+.entry.open{border-color:var(--rule-2);box-shadow:var(--lift)}
+.entry-h{display:flex;align-items:center;gap:12px;padding:14px 14px 14px 16px;cursor:pointer;user-select:none}
+.entry-h .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none;box-shadow:0 0 0 4px var(--accent-soft)}
+.entry-h .t{flex:1;min-width:0}.entry-h .t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.entry-h .t small{display:block;color:var(--ink-3);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .entry-h .tools{display:flex;gap:2px}
-.entry-h .tools button{border:0;background:transparent;width:28px;height:28px;border-radius:7px;cursor:pointer;color:var(--muted);display:grid;place-items:center}
-.entry-h .tools button:hover{background:#f1f2f6;color:var(--text)}
-.entry-h .tools button.del:hover{background:#fdecec;color:var(--err)}
-.entry-h .chev{transition:transform .2s;color:var(--faint)}
+.entry-h .tools button{border:0;background:transparent;width:30px;height:30px;border-radius:8px;cursor:pointer;color:var(--ink-3);display:grid;place-items:center}
+.entry-h .tools button:hover{background:rgba(28,27,25,.06);color:var(--ink)}
+.entry-h .tools button.del:hover{background:#FBEAE8;color:var(--err)}
+.entry-h .chev{transition:transform .2s var(--ease);color:var(--ink-3)}
 .entry.open .chev{transform:rotate(180deg)}
-.entry-b{display:none;padding:2px 14px 16px;border-top:1px solid var(--line)}
+.entry-b{display:none;padding:2px 16px 18px;border-top:1px solid var(--rule)}
 .entry.open .entry-b{display:block}
-.entry-b .grid{margin-top:12px}
-.add{width:100%;border:1.5px dashed var(--line-strong);background:transparent;border-radius:var(--r);padding:12px;cursor:pointer;color:var(--muted);font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;transition:.15s;margin-bottom:24px}
+.entry-b .grid{margin-top:14px}
+.add{width:100%;border:1.5px dashed var(--rule-2);background:transparent;border-radius:var(--r-l);padding:13px;cursor:pointer;color:var(--ink-2);font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:8px}
 .add:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
-.list-title{font-size:14px;margin:6px 0 10px;display:flex;align-items:center;gap:8px}
-.empty{text-align:center;color:var(--muted);padding:22px;border-radius:var(--r);background:var(--panel);border:1px solid var(--line);margin-bottom:12px;font-size:13px}
+.add:active{transform:translateY(1px)}
+.empty{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;color:var(--ink-3);padding:26px 20px;border-radius:var(--r-l);border:1px solid var(--rule);background:var(--sunk);margin-bottom:10px;font-size:13px}
+.empty b{color:var(--ink-2);font-weight:600}
 
-.pager{display:flex;justify-content:space-between;margin-top:8px}
-.pager .iconbtn[hidden]{display:none}
+/* pager: stays at the bottom of the form column */
+.pager{position:sticky;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:660px;margin:28px auto 0;padding:14px 0 18px;background:linear-gradient(to bottom,transparent,var(--ground) 30%)}
+.pager .iconbtn[hidden]{visibility:hidden;display:inline-flex}
+.pager .where{font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums}
 
-/* preview */
-#preview{display:flex;flex-direction:column;border-left:1px solid var(--line);background:#eceef3;background-image:radial-gradient(#d9dce4 1px,transparent 1px);background-size:18px 18px;min-width:0}
-.ptool{display:flex;align-items:center;gap:10px;padding:12px 18px;background:rgba(255,255,255,.85);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);flex-wrap:wrap}
+/* preview: the desk */
+#preview{display:flex;flex-direction:column;border-left:1px solid var(--rule);background:var(--desk);min-width:0}
+.ptool{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid color-mix(in srgb,var(--rule-2) 70%,transparent);flex-wrap:wrap;background:color-mix(in srgb,var(--desk) 80%,#fff)}
+.ptool{flex-wrap:nowrap}
 .ptool .grow{flex:1}
-.live{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);font-weight:500}
-.live i{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 20%,transparent)}
-.live.busy i{background:#f59e0b;box-shadow:0 0 0 3px #fde68a;animation:pulse 1s infinite}
-.live.err i{background:var(--err);box-shadow:0 0 0 3px #fecaca}
-@keyframes pulse{50%{opacity:.4}}
-.paper-wrap{flex:1;overflow:auto;padding:26px;display:flex;justify-content:center}
-.paper{width:100%;max-width:640px;aspect-ratio:210/297;background:#fff;border-radius:4px;box-shadow:0 2px 6px rgba(16,24,40,.08),0 18px 40px rgba(16,24,40,.14);overflow:hidden;position:relative}
+.ptool > *{flex:none}
+.ptool select{flex:0 1 160px;min-width:112px}
+.btn{white-space:nowrap}
+.ptool .seg button{padding:6px 10px}
+@media (max-width:1300px){.ptool .hide-xs{display:none}}
+@media (max-width:1280px){.ptool{flex-wrap:wrap}.ptool select{order:5;flex:1 1 100%;max-width:none}}
+@media (max-width:1500px){.ptool .live span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}  /* dot only; the text stays as its tooltip */
+.ptool select{width:auto;min-width:112px;max-width:160px;padding:7px 30px 7px 11px;border-radius:10px;background:var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236B675D' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 9px center/14px no-repeat;appearance:none;font-weight:600;font-size:13px;cursor:pointer}
+.live{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--ink-2);font-weight:500;padding:0 4px;white-space:nowrap}
+.live i{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 22%,transparent)}
+.live.busy i{background:var(--warn);box-shadow:0 0 0 3px color-mix(in srgb,var(--warn) 25%,transparent);animation:pulse 1s infinite}
+.live.err i{background:var(--err);box-shadow:0 0 0 3px color-mix(in srgb,var(--err) 22%,transparent)}
+@keyframes pulse{50%{opacity:.35}}
+.paper-wrap{flex:1;overflow:auto;padding:32px 28px 40px;display:flex;justify-content:center;align-items:flex-start}
+.paper{width:100%;max-width:620px;aspect-ratio:210/297;background:#fff;border-radius:3px;box-shadow:var(--paper-shadow);overflow:hidden;position:relative}
 .paper iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.paper::after{content:"";position:absolute;left:0;top:0;height:3px;width:0;background:var(--accent);opacity:0;transition:opacity .2s}
+.paper.busy::after{opacity:1;animation:load 1.2s var(--ease) infinite}
+@keyframes load{0%{left:0;width:0}50%{left:15%;width:55%}100%{left:100%;width:0}}
 .paper .ph-empty[hidden]{display:none}
-.paper .ph-empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--faint);text-align:center;padding:30px}
+.paper .ph-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:var(--ink-3);text-align:center;padding:40px}
+.ph-empty .ghost-lines{width:56%;display:grid;gap:9px;margin-bottom:10px}
+.ph-empty .ghost-lines i{display:block;height:8px;border-radius:4px;background:#EFECE5}
+.ph-empty .ghost-lines i:first-child{height:18px;width:62%;background:color-mix(in srgb,var(--accent) 22%,#fff)}
+.ph-empty .ghost-lines i:nth-child(3){width:80%}.ph-empty .ghost-lines i:nth-child(5){width:70%}
+.ph-empty p{margin:0;font-size:14px;max-width:30ch}
 
 /* toast */
-.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:#161b26;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.2);opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:90vw}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);background:var(--ink);color:#fff;padding:11px 16px;border-radius:12px;font-size:13px;font-weight:500;box-shadow:0 18px 40px -12px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s var(--ease);z-index:50;max-width:min(560px,90vw)}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .toast.err{background:var(--err)}
 
+/* data menu */
 .menu{position:relative}
-.menu-pop{position:absolute;right:0;top:calc(100% + 6px);background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(16,24,40,.14);padding:6px;min-width:210px;display:none;z-index:30}
-.menu.open .menu-pop{display:block}
-.menu-pop button,.menu-pop label{display:flex;align-items:center;gap:9px;width:100%;border:0;background:none;padding:9px 10px;border-radius:8px;cursor:pointer;text-align:left;font-weight:500}
-.menu-pop button:hover,.menu-pop label:hover{background:#f3f4f8}
+.menu-pop{position:absolute;right:0;top:calc(100% + 8px);background:var(--panel);border:1px solid var(--rule);border-radius:14px;box-shadow:0 24px 48px -16px rgba(28,27,25,.3);padding:6px;min-width:240px;z-index:30;opacity:0;transform:translateY(-4px) scale(.98);transform-origin:top right;pointer-events:none;transition:opacity .16s,transform .16s var(--ease)}
+.menu.open .menu-pop{opacity:1;transform:none;pointer-events:auto}
+.menu-pop button,.menu-pop label{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:9px 10px;border-radius:9px;cursor:pointer;text-align:left;font-weight:500}
+.menu-pop button:hover,.menu-pop label:hover{background:rgba(28,27,25,.05)}
+.menu-pop svg{color:var(--ink-3)}
+.menu-pop hr{border:0;border-top:1px solid var(--rule);margin:6px 4px}
+.menu-pop .danger,.menu-pop .danger svg{color:var(--err)}
 
 .mobile-preview{display:none}
 
-@media (max-width:1200px){.app{grid-template-columns:200px minmax(0,1fr) minmax(0,1fr)}#form{padding:24px}}
+/* one entrance on load */
+[data-enter]{animation:enter .55s var(--ease) both}
+[data-enter="2"]{animation-delay:.07s}[data-enter="3"]{animation-delay:.14s}
+@keyframes enter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---------- responsive ---------- */
+@media (min-width:981px){body{overflow:hidden}}  /* desktop: the three columns scroll, the window never does */
+@media (max-width:1280px){.app{grid-template-columns:220px minmax(0,1fr) minmax(0,1fr)}#form{padding:30px 28px 0}.step .lbl small,.keys,.pager .where{display:none}}
+@media (max-width:1100px){.saved span{display:none}}
 @media (max-width:980px){
-  .app{grid-template-columns:1fr;height:auto}
-  nav.steps{flex-direction:row;overflow-x:auto;padding:10px 12px;border-right:0;border-bottom:1px solid var(--line);position:sticky;top:60px;z-index:10}
-  .step{white-space:nowrap;padding:8px 10px}.progress{display:none}
-  #form{padding:20px 16px 90px}
-  #preview{display:none;position:fixed;inset:60px 0 0 0;z-index:15;border:0}
+  :root{--top:58px}
+  .app{grid-template-columns:1fr;grid-template-rows:auto;height:auto}
+  nav.steps{flex-direction:row;overflow-x:auto;padding:10px 12px;border-right:0;border-bottom:1px solid var(--rule);position:sticky;top:var(--top);z-index:10;background:color-mix(in srgb,var(--ground) 92%,transparent);backdrop-filter:blur(10px);scrollbar-width:none}
+  nav.steps::-webkit-scrollbar{display:none}
+  .rail-label,.progress,.step .lbl small,.step .cnt{display:none}
+  .step{white-space:nowrap;padding:6px 12px 6px 6px;gap:8px;border-radius:99px}
+  .step.on::before{display:none}
+  .step .n{width:24px;height:24px;font-size:11px}
+  #form{padding:24px 18px 0}
+  .page h2{font-size:34px}
+  .pager{padding-bottom:84px}
+  #preview{display:none;position:fixed;inset:var(--top) 0 0 0;z-index:15;border:0}
   body.show-preview #preview{display:flex}
-  .mobile-preview{display:inline-flex;position:fixed;right:16px;bottom:16px;z-index:16}
+  .mobile-preview{display:inline-flex;position:fixed;right:16px;bottom:16px;z-index:16;border-radius:99px;padding:12px 18px}
   .brand small,.hide-sm{display:none}
-  .tpls{grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+  .tpls{grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
 }
-@media (max-width:560px){.grid{grid-template-columns:1fr}.tpl small{display:none}.top{padding:0 12px;gap:8px}}
+@media (max-width:560px){
+  .top{padding:0 12px;gap:6px}.brand-name{font-size:20px}.mark{width:30px;height:30px}
+  .grid{grid-template-columns:1fr}.tpl small{display:none}
+  .page h2{font-size:30px}.page > p.sub{font-size:14px;margin-bottom:22px}
+  .card{padding:16px 14px}
+  .ptool{padding:10px 12px}.ptool select{max-width:140px}.ptool .hide-xs{display:none}
+  .paper-wrap{padding:18px 12px 90px}
+  .upload{gap:12px}
+}
 </style>
 </head>
 <body>
-<header class="top">
+<a class="skip" href="#form">Zum Formular springen</a>
+<header class="top" data-enter>
   <div class="brand">
-    <div class="logo"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></div>
-    <div>Bewerbung Studio<small>Lebenslauf &amp; Anschreiben für Deutschland</small></div>
+    <div class="mark" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M6 2.5h8.5L19 7v14.5H6z" fill="#F4F1EA"/><path class="fold" d="M14.5 2.5V7H19z"/><path d="M8.5 11.5h7M8.5 14.5h7M8.5 17.5h4" stroke="#1C1B19" stroke-width="1.6" stroke-linecap="round"/></svg></div>
+    <div><div class="brand-name">Bewerbung <em>Studio</em></div><small>Lebenslauf &amp; Anschreiben, gesetzt in LaTeX</small></div>
   </div>
-  <div class="seg" id="langSeg"><button data-lang="de">DE</button><button data-lang="en">EN</button></div>
+  <span class="saved" id="saved" title="Deine Daten bleiben nur in diesem Browser"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg><span>Im Browser gespeichert</span></span>
+  <div class="seg" id="langSeg" title="Sprache der Überschriften im PDF"><button data-lang="de">DE</button><button data-lang="en">EN</button></div>
   <div class="menu" id="menu">
-    <button class="iconbtn" id="menuBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span class="hide-sm">Daten</span></button>
-    <div class="menu-pop">
-      <button id="loadSample">✨ Beispiel laden</button>
-      <button id="export">⬇️ Daten als JSON speichern</button>
-      <label>⬆️ JSON-Datei laden<input type="file" id="import" accept=".json" hidden></label>
-      <button id="reset" style="color:var(--err)">🗑 Alles zurücksetzen</button>
+    <button class="iconbtn" id="menuBtn" aria-haspopup="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span class="hide-sm">Daten</span></button>
+    <div class="menu-pop" role="menu">
+      <button id="loadSample"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>Beispiel laden</button>
+      <label><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m0 0L8 7m4-4 4 4M5 21h14"/></svg>JSON-Datei laden<input type="file" id="import" accept=".json" hidden></label>
+      <button id="export"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/></svg>Daten als JSON speichern</button>
+      <hr>
+      <button id="reset" class="danger"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Alles zurücksetzen</button>
     </div>
   </div>
 </header>
 
 <div class="app">
-  <nav class="steps" id="steps"></nav>
+  <nav class="steps" id="steps" aria-label="Schritte" data-enter="2"><div class="rail-label">Deine Bewerbung</div></nav>
 
-  <div id="form">
+  <main id="form" data-enter="2">
     <!-- 1 Design -->
-    <div class="page" data-title="Design" data-icon="🎨">
+    <div class="page" data-title="Design" data-desc="Vorlage, Farbe, Optionen">
       <h2>Wähle deinen Stil</h2>
-      <p class="sub">Format, Farbe und Details. Du kannst alles jederzeit ändern.</p>
+      <p class="sub">Vorlage, Farbe und Details. Du kannst alles jederzeit ändern, die Vorschau rechts zieht mit.</p>
       <div class="card"><h3>Lebenslauf</h3><div class="tpls" id="resumeTpls"></div></div>
-      <div class="card"><h3>Anschreiben <span class="hint">nach DIN 5008</span></h3><div class="tpls" id="coverTpls"></div></div>
-      <div class="card"><h3>Akzentfarbe</h3><div class="swatches" id="swatches"></div></div>
+      <div class="card"><h3>Anschreiben <span class="hint">DIN 5008 oder passend zur Vorlage</span></h3><div class="tpls" id="coverTpls"></div></div>
+      <div class="card"><h3>Akzentfarbe <span class="hint">gilt für PDF und diese Seite</span></h3><div class="swatches" id="swatches"></div></div>
       <div class="card">
         <h3>Optionen</h3>
         <label class="toggle"><span><b>Bewerbungsfoto anzeigen</b><small>In Deutschland üblich, aber freiwillig</small></span><input type="checkbox" class="switch" data-k="showPhoto"></label>
-        <label class="toggle"><span><b>Ort, Datum &amp; Unterschrift im Lebenslauf</b><small>Klassisch beim deutschen Lebenslauf</small></span><input type="checkbox" class="switch" data-k="showSignature"></label>
-        <div class="grid" style="margin-top:10px">
+        <label class="toggle"><span><b>Ort, Datum und Unterschrift im Lebenslauf</b><small>Klassisch beim deutschen Lebenslauf</small></span><input type="checkbox" class="switch" data-k="showSignature"></label>
+        <div class="grid" style="margin-top:12px">
           <div class="f"><label>Ort</label><input data-k="place" placeholder="Berlin"></div>
           <div class="f"><label>Datum</label><input data-k="date" placeholder="TT.MM.JJJJ"></div>
         </div>
-        <div class="f" style="margin-top:14px"><label>Unterschrift</label>
+        <div class="f" style="margin-top:16px"><label>Unterschrift</label>
           <div class="upload"><div class="drop sig" data-drop="signature">+ Bild</div>
-            <div class="acts"><span class="hint">PNG mit transparentem Hintergrund sieht am besten aus.</span><button class="link danger" data-clear="signature">Entfernen</button></div></div>
+            <div class="acts"><span class="hint">PNG mit transparentem Hintergrund sieht am besten aus.</span><button class="link" data-pick="signature">Unterschrift wählen</button><button class="link danger" data-clear="signature">Entfernen</button></div></div>
         </div>
       </div>
     </div>
 
     <!-- 2 Person -->
-    <div class="page" data-title="Persönliches" data-icon="👤">
+    <div class="page" data-title="Persönliches" data-desc="Foto, Kontakt, Profil">
       <h2>Über dich</h2>
       <p class="sub">Kontaktdaten und ein kurzes Profil für den Kopf deines Lebenslaufs.</p>
       <div class="card">
         <h3>Foto</h3>
-        <div class="upload"><div class="drop" data-drop="personal.photo"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></div>
-          <div class="acts"><b>Bewerbungsfoto</b><span class="hint">Hochformat, freundlich, neutraler Hintergrund.</span><button class="link" data-pick="personal.photo">Foto auswählen</button><button class="link danger" data-clear="personal.photo">Entfernen</button></div></div>
+        <div class="upload"><div class="drop" data-drop="personal.photo" title="Foto wählen oder hierher ziehen"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></div>
+          <div class="acts"><b>Bewerbungsfoto</b><span class="hint">Hochformat, neutraler Hintergrund. Wird auf 3,5 × 4,5 cm zugeschnitten. Du kannst es auch hierher ziehen.</span><button class="link" data-pick="personal.photo">Foto auswählen</button><button class="link danger" data-clear="personal.photo">Entfernen</button></div></div>
       </div>
       <div class="card">
         <h3>Kontakt</h3>
         <div class="grid">
-          <div class="f"><label>Vorname</label><input data-k="personal.firstName"></div>
-          <div class="f"><label>Nachname</label><input data-k="personal.lastName"></div>
+          <div class="f"><label>Vorname</label><input data-k="personal.firstName" autocomplete="given-name"></div>
+          <div class="f"><label>Nachname</label><input data-k="personal.lastName" autocomplete="family-name"></div>
           <div class="f full"><label>Berufsbezeichnung</label><input data-k="personal.title" placeholder="z. B. Softwareentwickler"></div>
-          <div class="f"><label>E-Mail</label><input type="email" data-k="personal.email"></div>
-          <div class="f"><label>Telefon</label><input data-k="personal.phone"></div>
-          <div class="f full"><label>Straße und Hausnummer</label><input data-k="personal.street"></div>
-          <div class="f"><label>PLZ</label><input data-k="personal.zip"></div>
-          <div class="f"><label>Ort</label><input data-k="personal.city"></div>
+          <div class="f"><label>E-Mail</label><input type="email" data-k="personal.email" autocomplete="email"></div>
+          <div class="f"><label>Telefon</label><input data-k="personal.phone" autocomplete="tel"></div>
+          <div class="f full"><label>Straße und Hausnummer</label><input data-k="personal.street" autocomplete="street-address"></div>
+          <div class="f"><label>PLZ</label><input data-k="personal.zip" autocomplete="postal-code"></div>
+          <div class="f"><label>Ort</label><input data-k="personal.city" autocomplete="address-level2"></div>
           <div class="f"><label>LinkedIn / XING</label><input data-k="personal.linkedin"></div>
-          <div class="f"><label>Website</label><input data-k="personal.website"></div>
+          <div class="f"><label>Website / GitHub</label><input data-k="personal.website"></div>
         </div>
       </div>
       <div class="card">
@@ -262,68 +385,69 @@ textarea{min-height:90px;resize:vertical;line-height:1.55}
           <div class="f"><label>Staatsangehörigkeit</label><input data-k="personal.nationality"></div>
           <div class="f"><label>Familienstand</label><input data-k="personal.maritalStatus"></div>
         </div>
-        <div class="note">ℹ️ <span>Nach dem AGG sind diese Angaben freiwillig. Leere Felder erscheinen nicht im PDF.</span></div>
+        <div class="note"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>Nach dem AGG sind diese Angaben freiwillig. Leere Felder erscheinen nicht im PDF.</span></div>
       </div>
       <div class="card">
         <h3>Kurzprofil</h3>
-        <textarea data-k="summary" placeholder="2–4 Sätze: wer du bist, was du kannst, was du suchst."></textarea>
+        <textarea data-k="summary" data-count="500" placeholder="2–4 Sätze: wer du bist, was du kannst, was du suchst."></textarea>
         <div class="ai-row">
-          <button class="ai primary" data-ai="summary" data-target="summary"><span class="sp">✨</span><span class="spin"></span>Aus meinen Daten schreiben</button>
-          <button class="ai" data-ai="polish" data-target="summary"><span class="sp">✨</span><span class="spin"></span>Verbessern</button>
+          <button class="ai primary" data-ai="summary" data-target="summary"><span class="sp">✦</span><span class="spin"></span>Aus meinen Daten schreiben</button>
+          <button class="ai" data-ai="polish" data-target="summary"><span class="sp">✦</span><span class="spin"></span>Verbessern</button>
         </div>
       </div>
     </div>
 
     <!-- 3 Experience -->
-    <div class="page" data-title="Erfahrung" data-icon="💼">
+    <div class="page" data-title="Erfahrung" data-desc="Jobs, Praktika, Thesis">
       <h2>Berufserfahrung</h2>
-      <p class="sub">Neueste Position zuerst. Die KI macht aus Aufgaben messbare Erfolge.</p>
+      <p class="sub">Neueste Position zuerst. Eine Zeile pro Punkt, am besten mit Ergebnis und Zahl.</p>
       <div id="list-experience"></div>
-      <button class="add" data-add="experience">＋ Position hinzufügen</button>
+      <button class="add" data-add="experience"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Position hinzufügen</button>
     </div>
 
-    <!-- 3b Projects -->
-    <div class="page" data-title="Projekte" data-icon="🚀">
+    <!-- 4 Projects -->
+    <div class="page" data-title="Projekte" data-desc="Uni, Hackathons, eigene">
       <h2>Projekte</h2>
-      <p class="sub">Uni-Projekte, Hackathons, eigene Projekte. Gut für alle, die zeigen wollen, was sie gebaut haben.</p>
+      <p class="sub">Uni-Projekte, Hackathons und eigene Projekte. Zeig, was du gebaut hast und womit.</p>
       <div id="list-projects"></div>
-      <button class="add" data-add="projects">＋ Projekt hinzufügen</button>
+      <button class="add" data-add="projects"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Projekt hinzufügen</button>
     </div>
 
-    <!-- 4 Education -->
-    <div class="page" data-title="Ausbildung" data-icon="🎓">
+    <!-- 5 Education -->
+    <div class="page" data-title="Ausbildung" data-desc="Studium, Zertifikate, Preise">
       <h2>Ausbildung</h2>
-      <p class="sub">Studium, Ausbildung, Schule sowie Zertifikate und Weiterbildungen.</p>
+      <p class="sub">Studium, Ausbildung und Schule, dazu Zertifikate, Auszeichnungen und Publikationen.</p>
       <div id="list-education"></div>
-      <button class="add" data-add="education">＋ Ausbildung hinzufügen</button>
+      <button class="add" data-add="education"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Ausbildung hinzufügen</button>
       <div class="list-title">Zertifikate &amp; Weiterbildungen</div>
       <div id="list-certifications"></div>
-      <button class="add" data-add="certifications">＋ Zertifikat hinzufügen</button>
+      <button class="add" data-add="certifications"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Zertifikat hinzufügen</button>
       <div class="list-title">Auszeichnungen &amp; Publikationen</div>
       <div id="list-awards"></div>
-      <button class="add" data-add="awards">＋ Auszeichnung / Publikation hinzufügen</button>
+      <button class="add" data-add="awards"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Auszeichnung oder Publikation hinzufügen</button>
     </div>
 
-    <!-- 5 Skills -->
-    <div class="page" data-title="Kenntnisse" data-icon="⚡">
+    <!-- 6 Skills -->
+    <div class="page" data-title="Kenntnisse" data-desc="Skills, Sprachen, Interessen">
       <h2>Kenntnisse &amp; Sprachen</h2>
-      <p class="sub">Gruppiere deine Fähigkeiten, z. B. „Programmierung“, „Tools“, „Methoden“.</p>
+      <p class="sub">Gruppiere deine Fähigkeiten, z. B. „Programmierung“, „Tools“, „Methoden“. Einträge mit Komma trennen.</p>
       <div id="list-skills"></div>
-      <button class="add" data-add="skills">＋ Kategorie hinzufügen</button>
+      <button class="add" data-add="skills"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Kategorie hinzufügen</button>
       <div class="list-title">Sprachen</div>
       <div id="list-languages"></div>
-      <button class="add" data-add="languages">＋ Sprache hinzufügen</button>
-      <div class="card"><h3>Interessen</h3><input data-k="interests" placeholder="z. B. Klettern, Open Source, Fotografie"></div>
+      <button class="add" data-add="languages"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Sprache hinzufügen</button>
+      <div class="list-title">Interessen</div>
+      <div class="card"><input data-k="interests" placeholder="z. B. Klettern, Open Source, Fotografie"></div>
     </div>
 
-    <!-- 6 Cover letter -->
-    <div class="page" data-title="Anschreiben" data-icon="✉️">
+    <!-- 7 Cover letter -->
+    <div class="page" data-title="Anschreiben" data-desc="Empfänger, Text, Entwurf">
       <h2>Anschreiben</h2>
-      <p class="sub">Füge die Stellenanzeige ein und lass dir einen ersten Entwurf schreiben.</p>
+      <p class="sub">Füge die Stellenanzeige ein und lass dir einen ersten Entwurf schreiben. Danach in deinen Worten anpassen.</p>
       <div class="card">
         <h3>Empfänger</h3>
         <div class="grid">
-          <div class="f full"><label>Firma</label><input data-k="cover.recipient.company"></div>
+          <div class="f full"><label>Firma</label><input data-k="cover.recipient.company" autocomplete="organization"></div>
           <div class="f full"><label>Ansprechpartner/in</label><input data-k="cover.recipient.contact" placeholder="z. B. Frau Dr. Maria Schmidt"></div>
           <div class="f full"><label>Straße</label><input data-k="cover.recipient.street"></div>
           <div class="f"><label>PLZ</label><input data-k="cover.recipient.zip"></div>
@@ -331,7 +455,7 @@ textarea{min-height:90px;resize:vertical;line-height:1.55}
         </div>
       </div>
       <div class="card">
-        <h3>Stellenanzeige <span class="hint">nur für die KI, wird nicht gedruckt</span></h3>
+        <h3>Stellenanzeige <span class="hint">nur für den Entwurf, wird nicht gedruckt</span></h3>
         <textarea data-k="cover.jobAd" placeholder="Text der Stellenanzeige hier einfügen"></textarea>
       </div>
       <div class="card">
@@ -340,42 +464,46 @@ textarea{min-height:90px;resize:vertical;line-height:1.55}
           <div class="f full"><label>Betreff</label><input data-k="cover.subject" placeholder="Bewerbung als … (Kennziffer …)"></div>
           <div class="f"><label>Anrede</label><input data-k="cover.salutation" placeholder="Sehr geehrte Frau …,"></div>
           <div class="f"><label>Referenz (optional)</label><input data-k="cover.reference"></div>
-          <div class="f full"><label>Text <span class="hint">· Absätze mit Leerzeile trennen</span></label><textarea data-k="cover.body" style="min-height:260px"></textarea></div>
+          <div class="f full"><label>Text <span class="hint">· Absätze mit Leerzeile trennen</span></label><textarea data-k="cover.body" data-count="2200" style="min-height:280px"></textarea></div>
         </div>
         <div class="ai-row">
-          <button class="ai primary" data-ai="cover" data-target="cover.body"><span class="sp">✨</span><span class="spin"></span>Anschreiben schreiben</button>
-          <button class="ai" data-ai="polish" data-target="cover.body"><span class="sp">✨</span><span class="spin"></span>Verbessern</button>
-          <button class="ai" data-ai="translate" data-target="cover.body"><span class="sp">🌐</span><span class="spin"></span>Übersetzen</button>
+          <button class="ai primary" data-ai="cover" data-target="cover.body"><span class="sp">✦</span><span class="spin"></span>Entwurf schreiben</button>
+          <button class="ai" data-ai="polish" data-target="cover.body"><span class="sp">✦</span><span class="spin"></span>Verbessern</button>
+          <button class="ai" data-ai="translate" data-target="cover.body"><span class="sp"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg></span><span class="spin"></span>Übersetzen</button>
         </div>
-        <div class="grid" style="margin-top:14px">
+        <div class="grid" style="margin-top:16px">
           <div class="f"><label>Grußformel</label><input data-k="cover.closing" placeholder="Mit freundlichen Grüßen"></div>
           <div class="f"><label>Anlagen</label><input data-k="cover.enclosures" placeholder="Lebenslauf, Zeugnisse"></div>
         </div>
       </div>
     </div>
 
-    <div class="pager" style="max-width:640px;margin:0 auto">
-      <button class="iconbtn" id="prev">← Zurück</button>
-      <button class="btn" id="next">Weiter →</button>
+    <div class="pager">
+      <button class="iconbtn" id="prev"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m6-6-6 6 6 6"/></svg>Zurück</button>
+      <span class="where" id="where"></span>
+      <button class="btn" id="next">Weiter</button>
     </div>
-  </div>
+  </main>
 
-  <section id="preview">
+  <section id="preview" aria-label="Vorschau" data-enter="3">
     <div class="ptool">
       <div class="seg" id="whichSeg"><button data-which="resume">Lebenslauf</button><button data-which="cover">Anschreiben</button></div>
+      <select id="tplSel" title="Vorlage wechseln" aria-label="Vorlage"></select>
       <span class="live" id="live"><i></i><span>Bereit</span></span>
       <span class="grow"></span>
-      <div class="menu" id="dlmenu">
-        <button class="btn" id="download"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/></svg>PDF</button>
-      </div>
-      <button class="iconbtn" id="dltex" title="LaTeX-Quelltext herunterladen">.tex</button>
+      <button class="iconbtn ghost hide-xs" id="openPdf" title="PDF in neuem Tab öffnen"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></button>
+      <button class="iconbtn ghost hide-xs" id="dltex" title="LaTeX-Quelltext herunterladen">.tex</button>
+      <button class="btn accent" id="download" title="PDF herunterladen (Strg+S)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/></svg>PDF</button>
     </div>
-    <div class="paper-wrap"><div class="paper"><div class="ph-empty" id="empty">Lade ein Beispiel oder fülle das Formular aus.<br>Die Vorschau erscheint hier.</div><iframe id="pdf" title="PDF-Vorschau"></iframe></div></div>
+    <div class="paper-wrap"><div class="paper" id="paper">
+      <div class="ph-empty" id="empty"><div class="ghost-lines"><i></i><i></i><i></i><i></i><i></i></div><p>Lade das Beispiel oder fülle das Formular aus. Dein PDF erscheint hier.</p><button class="iconbtn" id="emptySample">Beispiel laden</button></div>
+      <iframe id="pdf" title="PDF-Vorschau"></iframe>
+    </div></div>
   </section>
 </div>
 
-<button class="btn mobile-preview" id="mobilePreview">👁 Vorschau</button>
-<div class="toast" id="toast"></div>
+<button class="btn mobile-preview" id="mobilePreview">Vorschau</button>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 const thumb = id => `<div class="mini img"><img src="/static/thumbs/${id}.png" alt="" loading="lazy"></div>`;
@@ -401,7 +529,7 @@ const LISTS = {
     fields:[["position","Position","full"],["company","Firma"],["location","Ort"],["from","Von","","MM/JJJJ"],["to","Bis","","leer = heute"],["bullets","Aufgaben & Erfolge · eine Zeile pro Punkt","full textarea"]]},
   education: {title:e=>e.degree||"Neue Ausbildung", sub:e=>[e.school, range(e)].filter(Boolean).join(" · "),
     fields:[["degree","Abschluss","full"],["school","Hochschule / Schule"],["location","Ort"],["from","Von"],["to","Bis"],["details","Details (Note, Schwerpunkt)","full"]]},
-  projects: {title:e=>e.name||"Neues Projekt", sub:e=>[e.context, range(e)].filter(Boolean).join(" · "),
+  projects: {title:e=>e.name||"Neues Projekt", sub:e=>[e.context, [e.from, e.to].filter(Boolean).join(" – ")].filter(Boolean).join(" · "),
     fields:[["name","Projektname","full"],["context","Rahmen","full","z. B. Hackathon XY – 1. Platz, Masterprojekt TU Ilmenau"],
       ["from","Von","","MM/JJJJ oder Jahr"],["to","Bis","","leer = nur ein Datum"],["link","Link (optional)","full","github.com/…"],
       ["bullets","Was du gemacht hast · eine Zeile pro Punkt","full textarea"]]},
@@ -426,16 +554,28 @@ const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAl
 const get = (path, o = data) => path.split(".").reduce((a, k) => a?.[k], o);
 const set = (path, v) => { const ks = path.split("."); let o = data; ks.slice(0, -1).forEach(k => o = o[k] ??= {}); o[ks.at(-1)] = v; save(); };
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-function save(){ try { localStorage.setItem("cvdata", JSON.stringify(data)); } catch {} schedule(); updateProgress(); }
+function save(){
+  let ok = true; try { localStorage.setItem("cvdata", JSON.stringify(data)); } catch { ok = false; }
+  const s = $("#saved"); s.classList.toggle("bad", !ok);
+  s.querySelector("span").textContent = ok ? "Im Browser gespeichert" : "Nicht gespeichert (Speicher voll)";
+  schedule(); updateProgress(); }
 
 /* ---- steps ---- */
 const pages = $$(".page");
 pages.forEach((p, i) => { const b = document.createElement("button"); b.className = "step";
-  b.innerHTML = `<span class="n">${i + 1}</span>${p.dataset.title}`; b.onclick = () => go(i); $("#steps").append(b); });
-$("#steps").insertAdjacentHTML("beforeend", `<div class="progress"><b>Fortschritt</b><div class="bar"><i id="pbar"></i></div><small id="ptext"></small></div>`);
+  b.innerHTML = `<span class="n">${i + 1}</span><span class="lbl"><b>${p.dataset.title}</b><small>${p.dataset.desc || ""}</small></span><span class="cnt"></span>`;
+  b.onclick = () => go(i); $("#steps").append(b);
+  p.insertAdjacentHTML("afterbegin", `<p class="eyebrow">Schritt ${i + 1} von ${pages.length}</p>`); });
+$("#steps").insertAdjacentHTML("beforeend", `<div class="progress"><div class="row"><b>Fortschritt</b><small id="ptext"></small></div><div class="bar"><i id="pbar"></i></div>
+  <div class="keys"><span><kbd>Strg</kbd><kbd>S</kbd> PDF herunterladen</span><span><kbd>Alt</kbd><kbd>←</kbd><kbd>→</kbd> Schritt wechseln</span></div></div>`);
 function go(i){ page = Math.max(0, Math.min(pages.length - 1, i));
   pages.forEach((p, j) => p.classList.toggle("on", j === page)); $$(".step").forEach((s, j) => s.classList.toggle("on", j === page));
-  $("#prev").hidden = page === 0; $("#next").textContent = page === pages.length - 1 ? "Fertig ✓" : "Weiter →";
+  $("#prev").hidden = page === 0;
+  $("#next").innerHTML = page === pages.length - 1 ? "PDF herunterladen" : `Weiter: ${pages[page + 1].dataset.title} <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>`;
+  $("#where").textContent = `${page + 1} / ${pages.length}`;
+  // On phones the steps are a horizontal strip: keep the current one visible (scroll the strip only, never the window).
+  const nav = $("#steps"), st = $$(".step")[page];
+  if (st && nav.scrollWidth > nav.clientWidth) nav.scrollTo({left: st.offsetLeft - 12, behavior: "smooth"});
   $("#form").scrollTop = 0;
   const w = pages[page].dataset.title === "Anschreiben" ? "cover" : (page === 0 ? which : "resume");
   if (w !== which) setWhich(w); }
@@ -447,7 +587,11 @@ function updateProgress(){
     [4, data.education?.length], [5, data.skills?.length || data.languages?.length], [6, c.body && c.recipient?.company]];
   checks.forEach(([i, ok]) => $$(".step")[i]?.classList.toggle("done", !!ok && i !== page));
   const n = checks.filter(([, ok]) => ok).length, pct = Math.round(n / checks.length * 100);
-  $("#pbar").style.width = pct + "%"; $("#ptext").textContent = `${pct} % vollständig`;
+  $("#pbar").style.width = pct + "%"; $("#ptext").textContent = `${pct} %`;
+  // entry counts next to each list step
+  const len = k => (data[k] || []).length;
+  const counts = {2: len("experience"), 3: len("projects"), 4: len("education") + len("certifications") + len("awards"), 5: len("skills") + len("languages")};
+  $$(".step").forEach((s, i) => s.querySelector(".cnt").textContent = counts[i] || "");
 }
 
 /* ---- design ---- */
@@ -455,7 +599,15 @@ function tplPicker(el, list, key){
   el.innerHTML = list.map(([id, name, desc, mini, tag]) => `<button class="tpl${data[key] === id ? " on" : ""}" data-id="${id}">${mini}<b>${name}${tag ? ` <em class="tag">${tag}</em>` : ""}</b><small>${desc}</small></button>`).join("");
   el.querySelectorAll(".tpl").forEach(b => b.onclick = () => { data[key] = b.dataset.id; tplPicker(el, list, key);
     setWhich(key === "coverTemplate" ? "cover" : "resume", true); save(); });
+  fillTplSel();
 }
+// Quick template switch in the preview bar, for the document currently shown.
+function fillTplSel(){
+  const [list, key] = which === "cover" ? [COVER_TPLS, "coverTemplate"] : [RESUME_TPLS, "resumeTemplate"];
+  $("#tplSel").innerHTML = list.map(([id, n]) => `<option value="${id}"${data[key] === id ? " selected" : ""}>${n}</option>`).join("");
+}
+$("#tplSel").onchange = e => { const cover = which === "cover", key = cover ? "coverTemplate" : "resumeTemplate";
+  data[key] = e.target.value; tplPicker(cover ? $("#coverTpls") : $("#resumeTpls"), cover ? COVER_TPLS : RESUME_TPLS, key); save(); refresh(); };
 function swatches(){
   const cur = (data.accent || "#1F4E79").toUpperCase();
   $("#swatches").innerHTML = COLORS.map(c => `<button class="sw${c === cur ? " on" : ""}" style="background:${c}" data-c="${c}" title="${c}"></button>`).join("")
@@ -469,7 +621,7 @@ function setAccent(c, keep){ data.accent = c; document.documentElement.style.set
 function bindFields(){
   $$("[data-k]").forEach(el => { const k = el.dataset.k, v = get(k);
     if (el.type === "checkbox") { el.checked = !!v; el.onchange = () => set(k, el.checked); }
-    else { el.value = v ?? ""; el.oninput = () => set(k, el.value); } });
+    else { el.value = v ?? ""; el.oninput = () => { set(k, el.value); counter(el); }; counter(el); } });
   $$("[data-drop]").forEach(showImg);
   $$("#langSeg button").forEach(b => b.classList.toggle("on", b.dataset.lang === data.lang));
   document.documentElement.style.setProperty("--accent", data.accent || "#1F4E79");
@@ -490,6 +642,18 @@ picker.onchange = () => { const f = picker.files[0]; if (!f) return; const r = n
     .catch(() => toast(`Dieses Bildformat kann der Browser nicht öffnen (${f.type || f.name.split(".").pop()}). Bitte als JPG oder PNG speichern.`, true));
   r.readAsDataURL(f); };
 $$("[data-drop]").forEach(el => el.onclick = () => pick(el.dataset.drop));
+// Drag and drop a photo or signature straight onto its frame.
+$$("[data-drop]").forEach(el => {
+  el.ondragover = e => { e.preventDefault(); el.classList.add("drag"); };
+  el.ondragleave = () => el.classList.remove("drag");
+  el.ondrop = e => { e.preventDefault(); el.classList.remove("drag"); const f = e.dataTransfer.files[0]; if (!f) return;
+    pickKey = el.dataset.drop; const dt = new DataTransfer(); dt.items.add(f); picker.files = dt.files; picker.onchange(); };
+});
+// Soft length guide under long texts (data-count = recommended maximum characters).
+function counter(el){ const max = +el.dataset.count; if (!max) return;
+  let c = el.nextElementSibling?.classList.contains("count") ? el.nextElementSibling : null;
+  if (!c) { c = document.createElement("small"); c.className = "count"; el.after(c); }
+  const n = el.value.length; c.textContent = `${n} / ${max} Zeichen` + (n > max ? " · eher kürzen" : ""); c.classList.toggle("over", n > max); }
 $$("[data-pick]").forEach(el => el.onclick = () => pick(el.dataset.pick));
 $$("[data-clear]").forEach(b => b.onclick = () => { set(b.dataset.clear, ""); $$(`[data-drop="${b.dataset.clear}"]`).forEach(showImg); });
 // Photos are cropped to 7:9 portrait (the 3.5 x 4.5 cm German "Bewerbungsfoto"), so no template has to stretch them.
@@ -509,7 +673,7 @@ const ICON = {
 };
 function renderList(name){
   const cfg = LISTS[name], box = $(`#list-${name}`), items = (data[name] ||= []);
-  if (!items.length) { box.innerHTML = `<div class="empty">Noch keine Einträge.</div>`; return; }
+  if (!items.length) { box.innerHTML = `<div class="empty"><b>Noch nichts eingetragen</b><span>Leere Abschnitte erscheinen nicht im PDF.</span></div>`; return; }
   box.innerHTML = "";
   items.forEach((item, i) => {
     const el = document.createElement("div"); el.className = "entry" + (openEntry[name] === i ? " open" : "");
@@ -525,7 +689,7 @@ function renderList(name){
       inp.oninput = () => { item[k] = inp.value; el.querySelector(".t b").textContent = cfg.title(item); el.querySelector(".t small").textContent = cfg.sub(item); save(); };
       grid.append(f);
       if (ta) { const row = document.createElement("div"); row.className = "ai-row";
-        row.innerHTML = `<button class="ai primary"><span class="sp">✨</span><span class="spin"></span>In Erfolge umschreiben</button><button class="ai"><span class="sp">✨</span><span class="spin"></span>Verbessern</button>`;
+        row.innerHTML = `<button class="ai primary"><span class="sp">✦</span><span class="spin"></span>In Erfolge umschreiben</button><button class="ai"><span class="sp">✦</span><span class="spin"></span>Verbessern</button>`;
         const [b1, b2] = row.querySelectorAll("button");
         const apply = t => { item[k] = t; inp.value = t; save(); };
         b1.onclick = () => runAI("bullets", inp.value, apply, b1); b2.onclick = () => runAI("polish", inp.value, apply, b2);
@@ -552,7 +716,7 @@ async function runAI(task, text, apply, btn){
     const r = await fetch("/api/ai", {method:"POST", headers:{"Content-Type":"application/json"},
       body: JSON.stringify({task, text, lang, context:{resume: strip(data), jobAd: data.cover?.jobAd || ""}})});
     const j = await r.json(); if (!r.ok) throw new Error(j.detail || r.statusText);
-    apply(j.text); toast("✨ Fertig. Bitte kurz prüfen und anpassen.");
+    apply(j.text); toast("Fertig. Bitte kurz prüfen und in deinen Worten anpassen.");
   } catch (e) { toast("KI-Fehler: " + e.message, true); } finally { btn.disabled = false; }
 }
 function strip(d){ const c = structuredClone(d); if (c.personal) delete c.personal.photo; delete c.signature; if (c.cover) delete c.cover.jobAd; return c; }
@@ -562,9 +726,9 @@ $$("[data-ai]").forEach(b => b.onclick = () => { const k = b.dataset.target;
 /* ---- preview ---- */
 let timer, lastUrl, seq = 0;
 function schedule(){ clearTimeout(timer); timer = setTimeout(refresh, 1200); }
-function setWhich(w, now){ which = w; $$("#whichSeg button").forEach(b => b.classList.toggle("on", b.dataset.which === w)); if (now !== false) refresh(); }
+function setWhich(w, now){ which = w; $$("#whichSeg button").forEach(b => b.classList.toggle("on", b.dataset.which === w)); fillTplSel(); if (now !== false) refresh(); }
 function payload(){ return {kind: which, template: which === "cover" ? data.coverTemplate : data.resumeTemplate, data}; }
-function live(state, text){ const l = $("#live"); l.className = "live " + (state || ""); l.querySelector("span").textContent = text; }
+function live(state, text){ const l = $("#live"); l.className = "live " + (state || ""); l.querySelector("span").textContent = text; l.title = "Vorschau: " + text; $("#paper").classList.toggle("busy", state === "busy"); }
 async function refresh(){
   clearTimeout(timer); const my = ++seq; live("busy", "Wird gesetzt …");
   try { const r = await fetch("/api/pdf", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(payload())});
@@ -583,7 +747,16 @@ $("#dltex").onclick = async () => { const r = await fetch("/api/tex", {method:"P
   dl(URL.createObjectURL(new Blob([await r.text()], {type:"text/plain"})), fileName("tex")); };
 $$("#langSeg button").forEach(b => b.onclick = () => { data.lang = b.dataset.lang; bindFields(); save(); refresh(); });
 $("#mobilePreview").onclick = () => { document.body.classList.toggle("show-preview");
-  $("#mobilePreview").textContent = document.body.classList.contains("show-preview") ? "✎ Bearbeiten" : "👁 Vorschau"; refresh(); };
+  $("#mobilePreview").textContent = document.body.classList.contains("show-preview") ? "Bearbeiten" : "Vorschau"; refresh(); };
+$("#openPdf").onclick = async () => { if (!lastUrl) await refresh(); if (lastUrl) window.open(lastUrl, "_blank"); };
+$("#emptySample").onclick = () => $("#loadSample").click();
+// Keyboard: Ctrl/Cmd+S downloads the PDF, Alt+Left/Right moves between steps.
+document.addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); $("#download").click(); }
+  else if (e.altKey && e.key === "ArrowRight") { e.preventDefault(); go(page + 1); }
+  else if (e.altKey && e.key === "ArrowLeft") { e.preventDefault(); go(page - 1); }
+  else if (e.key === "Escape") $("#menu").classList.remove("open");
+});
 
 /* ---- data menu ---- */
 $("#menuBtn").onclick = e => { e.stopPropagation(); $("#menu").classList.toggle("open"); };
