@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+*.aux
+*.log
+*.out
+# personal resume data: keep your own JSON exports out of git
+static/*.json
+!static/sample.json

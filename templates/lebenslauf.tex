@@ -1,0 +1,92 @@
+((= Classic German "tabellarischer Lebenslauf": photo top right, personal details, date column on the left,
+    place/date and signature at the end. =))
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,top=1.7cm,bottom=1.7cm,left=2.2cm,right=2cm]{geometry}
+\usepackage[scaled=0.95]{helvet}\renewcommand\familydefault{\sfdefault}
+((* include '_preamble.tex' *))
+\newlength{\datecol}\setlength{\datecol}{3.6cm}
+\newcommand{\cvsection}[1]{\vspace{9pt}{\large\bfseries\color{accent}#1}\par\vspace{3pt}{\color{accent}\hrule height 0.7pt}\vspace{8pt}}
+\newcommand{\cvrow}[2]{\noindent\begin{minipage}[t]{\datecol}\raggedright\strut\textcolor{muted}{#1}\end{minipage}%
+\begin{minipage}[t]{\dimexpr\linewidth-\datecol}\strut#2\end{minipage}\par\vspace{3pt}}
+\begin{document}
+\noindent
+\begin{minipage}[b]{\dimexpr\linewidth-4.2cm}
+{\small\bfseries\color{muted}\MakeUppercase{((( L.cv )))}}\par\vspace{6pt}
+{\fontsize{26}{30}\selectfont\bfseries ((( p.firstName|tex ))) {\color{accent}((( p.lastName|tex )))}}\par\vspace{4pt}
+((* if p.title *)){\large\color{muted}((( p.title|tex )))}\par((* endif *))
+{\color{accent}\rule{2.2cm}{2.5pt}}
+\end{minipage}\hfill
+((* if photo *))
+\begin{minipage}[b]{3.5cm}\includegraphics[width=3.5cm,height=4.5cm,keepaspectratio=false]{((( photo )))}\end{minipage}
+((* endif *))
+
+\cvsection{((( L.personal )))}
+((* if p|addr *))\cvrow{((( L.address )))}{((( p|addr )))}((* endif *))
+((* if p.phone *))\cvrow{((( L.phone )))}{((( p.phone|tex )))}((* endif *))
+((* if p.email *))\cvrow{((( L.email )))}{\href{mailto:((( p.email|tex )))}{((( p.email|tex )))}}((* endif *))
+((* if p.birthDate *))\cvrow{((( L.born )))}{((( p.birthDate|tex )))((* if p.birthPlace *)) in ((( p.birthPlace|tex )))((* endif *))}((* endif *))
+((* if p.nationality *))\cvrow{((( L.nationality )))}{((( p.nationality|tex )))}((* endif *))
+((* if p.maritalStatus *))\cvrow{((( L.marital )))}{((( p.maritalStatus|tex )))}((* endif *))
+((* if p.linkedin *))\cvrow{LinkedIn}{((( p.linkedin|tex )))}((* endif *))
+((* if p.website *))\cvrow{Web}{((( p.website|tex )))}((* endif *))
+
+((* if d.summary *))
+\cvsection{((( L.profile )))}
+((( d.summary|tex )))\par
+((* endif *))
+
+((* if d.experience *))
+\cvsection{((( L.experience )))}
+((* for e in d.experience *))
+\cvrow{((( e.from|tex ))) -- ((( e.to|tex if e.to else '\\present' )))}{\textbf{((( e.position|tex )))}\\((( e.company|tex )))((* if e.location *)), ((( e.location|tex )))((* endif *))
+((* if e.bullets|lines *))\begin{itemize}((* for b in e.bullets|lines *))\item ((( b )))((* endfor *))\end{itemize}((* endif *))}
+((* endfor *))
+((* endif *))
+
+((* if d.projects *))
+\cvsection{((( L.projects )))}
+((* for e in d.projects *))
+\cvrow{((( e|period )))}{\textbf{((( e.name|tex )))}((* if e.context *))\\((( e.context|tex )))((* endif *))((* if e.link *))\\{\small\color{muted}((( e.link|tex )))}((* endif *))
+((* if e.bullets|lines *))\begin{itemize}((* for b in e.bullets|lines *))\item ((( b )))((* endfor *))\end{itemize}((* endif *))}
+((* endfor *))
+((* endif *))
+
+((* if d.education *))
+\cvsection{((( L.education )))}
+((* for e in d.education *))
+\cvrow{((( e.from|tex ))) -- ((( e.to|tex if e.to else '\\present' )))}{\textbf{((( e.degree|tex )))}\\((( e.school|tex )))((* if e.location *)), ((( e.location|tex )))((* endif *))((* if e.details *))\\{\small\color{muted}((( e.details|tex )))}((* endif *))}
+((* endfor *))
+((* endif *))
+
+((* if d.certifications *))
+\cvsection{((( L.certs )))}
+((* for c in d.certifications *))\cvrow{((( c.date|tex )))}{((( c.name|tex )))}
+((* endfor *))
+((* endif *))
+
+((* if d.awards *))
+\cvsection{((( L.awards )))}
+((* for c in d.awards *))\cvrow{((( c.date|tex )))}{((( c.name|tex )))}
+((* endfor *))
+((* endif *))
+
+((* if d.skills or d.languages *))
+\cvsection{((( L.skills )))}
+((* for s in d.skills *))\cvrow{((( s.category|tex )))}{((( s['items']|tex )))}
+((* endfor *))
+((* if d.languages *))\cvrow{((( L.languages )))}{((* for l in d.languages *))((( l.name|tex ))) (((( l.level|tex ))))((* if not loop.last *)), ((* endif *))((* endfor *))}((* endif *))
+((* endif *))
+
+((* if d.interests *))
+\cvsection{((( L.interests )))}
+((( d.interests|tex )))\par
+((* endif *))
+
+((* if d.showSignature *))
+\vspace{1.2cm}
+\noindent{}((( d.place|tex ))), ((( d.date|tex )))\par
+((* if signature *))\includegraphics[height=1.3cm]{((( signature )))}\par((* else *))\vspace{1.2cm}((* endif *))
+\rule{6cm}{0.4pt}\par
+((( p.firstName|tex ))) ((( p.lastName|tex )))
+((* endif *))
+\end{document}

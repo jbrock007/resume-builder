@@ -1,0 +1,33 @@
+{
+  "lang": "de", "accent": "#1F4E79", "showPhoto": true, "showSignature": true,
+  "place": "Berlin", "date": "27.11.2026",
+  "personal": {"firstName": "Anna", "lastName": "Beispiel", "title": "Softwareentwicklerin",
+    "email": "anna.beispiel@example.com", "phone": "+49 151 2345678", "street": "Musterstraße 12",
+    "zip": "10115", "city": "Berlin", "birthDate": "14.03.1994", "birthPlace": "Hamburg",
+    "nationality": "deutsch", "maritalStatus": "", "linkedin": "linkedin.com/in/anna-beispiel", "website": "", "photo": ""},
+  "summary": "Softwareentwicklerin mit 6 Jahren Erfahrung in Web-Backends und Cloud-Infrastruktur. Schwerpunkt auf Python, verteilten Systemen und sauberer Code-Qualität.",
+  "experience": [
+    {"from": "04/2021", "to": "", "position": "Senior Backend-Entwicklerin", "company": "Muster GmbH", "location": "Berlin",
+     "bullets": "Migration von 40 Services auf Kubernetes geleitet, Betriebskosten um 30 % gesenkt\nEinarbeitung und Mentoring von 4 Junior-Entwicklern\nAPI-Antwortzeiten durch Caching halbiert"},
+    {"from": "09/2018", "to": "03/2021", "position": "Softwareentwicklerin", "company": "Beispiel AG", "location": "Hamburg",
+     "bullets": "Entwicklung eines Zahlungsmoduls mit 1 Mio. Transaktionen pro Monat\nEinführung automatisierter Tests (Abdeckung von 20 % auf 80 %)"}
+  ],
+  "education": [
+    {"from": "10/2013", "to": "08/2018", "degree": "M.Sc. Informatik", "school": "Universität Hamburg", "location": "Hamburg", "details": "Abschlussnote 1,7; Masterarbeit über verteilte Datenbanken"}
+  ],
+  "skills": [
+    {"category": "Programmierung", "items": "Python, Go, TypeScript, SQL"},
+    {"category": "Tools", "items": "Docker, Kubernetes, AWS, Git, CI/CD"}
+  ],
+  "languages": [{"name": "Deutsch", "level": "Muttersprache"}, {"name": "Englisch", "level": "C1"}, {"name": "Spanisch", "level": "B1"}],
+  "certifications": [{"date": "2023", "name": "AWS Certified Solutions Architect"}],
+  "interests": "Klettern, Open-Source-Projekte, Fotografie",
+  "signature": "",
+  "cover": {
+    "recipient": {"company": "Zukunft Tech GmbH", "contact": "Frau Dr. Maria Schmidt", "street": "Hauptstraße 5", "zip": "80331", "city": "München"},
+    "subject": "Bewerbung als Senior Backend-Entwicklerin (Kennziffer 2026-117)",
+    "salutation": "Sehr geehrte Frau Dr. Schmidt,",
+    "body": "mit großem Interesse habe ich Ihre Stellenanzeige gelesen. Die Verbindung aus technischer Verantwortung und Teamführung entspricht genau meinem Profil.\n\nIn meiner aktuellen Position bei der Muster GmbH habe ich die Migration von 40 Services auf Kubernetes geleitet und dabei die Betriebskosten um 30 % gesenkt. Zudem begleite ich vier Junior-Entwickler als Mentorin.\n\nGern überzeuge ich Sie in einem persönlichen Gespräch. Ich stehe Ihnen ab dem 01.03.2027 zur Verfügung.",
+    "closing": "Mit freundlichen Grüßen", "enclosures": "Lebenslauf, Zeugnisse", "reference": "", "jobAd": ""
+  }
+}

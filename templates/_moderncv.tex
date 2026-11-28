@@ -1,0 +1,99 @@
+((= moderncv (TeX Live, LPPL). style: classic or banking. Compiled with pdfLaTeX. =))
+\documentclass[11pt,a4paper,sans]{moderncv}
+\pdfmapfile{+fontawesome5.map}
+\moderncvstyle{((( mstyle )))}
+\moderncvcolor{blue}
+\definecolor{color1}{HTML}{((( accent )))}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[((( 'english' if lang == 'en' else 'ngerman' )))]{babel}
+\usepackage[scale=0.82]{geometry}
+((* if mstyle == 'classic' *))\setlength{\hintscolumnwidth}{3.3cm}((* endif *))
+((= The default \LARGE slanted title is meant for two or three words; longer titles ran into the contact block. =))
+((* if (p.title or '')|length > 40 *))\renewcommand*{\titlefont}{\large\mdseries\slshape}((* endif *))
+\name{((( p.firstName|tex )))}{((( p.lastName|tex )))}
+((* if p.title *))\title{((( p.title|tex )))}((* endif *))
+((* if p|addr *))\address{((( p.street|tex or ([p.zip|tex, p.city|tex]|select|join(' ')) )))}{((( ([p.zip|tex, p.city|tex]|select|join(' ')) if p.street else '' )))}{}((* endif *))
+((* if p.phone *))\phone[mobile]{((( p.phone|tex )))}((* endif *))
+((* if p.email *))\email{((( p.email|tex )))}((* endif *))
+((* if p.website *))\homepage{((( p.website|tex )))}((* endif *))
+((* if p.linkedin *))\social[linkedin]{((( p.linkedin.rstrip('/').split('/')|last|tex )))}((* endif *))
+((* if photo *))\photo[72pt][0.4pt]{((( photo )))}((* endif *))
+((* if kind == 'letter' *))
+((* set c = d.cover or {} *))
+((* set r = c.recipient or {} *))
+\recipient{((( r.company|tex or '~' )))}{((( ([r.contact|tex, r|addr('\\\\')]|select|join('\\\\')) or '~' )))}
+\date{((( d.place|tex )))((* if d.place *)), ((* endif *))((( d.date|tex )))}
+\opening{((* if c.subject *))\textbf{((( c.subject|tex )))}\\[1.5em]((* endif *))((( c.salutation|tex or ('Sehr geehrte Damen und Herren,' if lang == 'de' else 'Dear Sir or Madam,') )))}
+\closing{((( c.closing|tex or ('Mit freundlichen Grüßen' if lang == 'de' else 'Kind regards') )))((* if signature *))\\\raisebox{-2.6em}[0pt][0pt]{\includegraphics[height=1.2cm]{((( signature )))}}((* endif *))}
+((* if c.enclosures *))\enclosure[((( L.encl )))]{((( c.enclosures|tex )))}((* endif *))
+\begin{document}
+\makelettertitle
+((* for para in c.body|paragraphs *))
+((( para )))
+
+((* endfor *))
+\makeletterclosing
+\end{document}
+((* else *))
+\begin{document}
+\makecvtitle
+((* if p.birthDate or p.nationality or p.maritalStatus *))
+\section{((( L.personal )))}
+((* if p.birthDate *))\cvitem{((( L.born )))}{((( p.birthDate|tex )))((* if p.birthPlace *)) in ((( p.birthPlace|tex )))((* endif *))}((* endif *))
+((* if p.nationality *))\cvitem{((( L.nationality )))}{((( p.nationality|tex )))}((* endif *))
+((* if p.maritalStatus *))\cvitem{((( L.marital )))}{((( p.maritalStatus|tex )))}((* endif *))
+((* endif *))
+((* if d.summary *))
+\section{((( L.profile )))}
+\cvitem{}{((( d.summary|tex )))}
+((* endif *))
+((* if d.experience *))
+\section{((( L.experience )))}
+((* for e in d.experience *))
+\cventry{((( e.from|tex )))--((( e.to|tex if e.to else L.today )))}{((( e.position|tex )))}{((( e.company|tex )))}{((( e.location|tex )))}{}{((* if e.bullets|lines *))\begin{itemize}((* for b in e.bullets|lines *))\item ((( b )))((* endfor *))\end{itemize}((* endif *))}
+((* endfor *))
+((* endif *))
+((* if d.projects *))
+\section{((( L.projects )))}
+((* for e in d.projects *))
+\cventry{((( e|period )))}{((( e.name|tex )))}{((( e.context|tex )))}{((( e.link|tex )))}{}{((* if e.bullets|lines *))\begin{itemize}((* for b in e.bullets|lines *))\item ((( b )))((* endfor *))\end{itemize}((* endif *))}
+((* endfor *))
+((* endif *))
+((* if d.education *))
+\section{((( L.education )))}
+((* for e in d.education *))
+\cventry{((( e.from|tex )))--((( e.to|tex if e.to else L.today )))}{((( e.degree|tex )))}{((( e.school|tex )))}{((( e.location|tex )))}{}{((( e.details|tex )))}
+((* endfor *))
+((* endif *))
+((* if d.certifications *))
+\section{((( L.certs )))}
+((* for c in d.certifications *))\cvitem{((( c.date|tex )))}{((( c.name|tex )))}
+((* endfor *))
+((* endif *))
+((* if d.awards *))
+\section{((( L.awards )))}
+((* for c in d.awards *))\cvitem{((( c.date|tex )))}{((( c.name|tex )))}
+((* endfor *))
+((* endif *))
+((* if d.skills *))
+\section{((( L.skills )))}
+((* for s in d.skills *))\cvitem{((( s.category|tex )))}{((( s['items']|tex )))}
+((* endfor *))
+((* endif *))
+((* if d.languages *))
+\section{((( L.languages )))}
+((* for l in d.languages *))\cvitemwithcomment{((( l.name|tex )))}{((( l.level|tex )))}{}
+((* endfor *))
+((* endif *))
+((* if d.interests *))
+\section{((( L.interests )))}
+\cvitem{}{((( d.interests|tex )))}
+((* endif *))
+((* if d.showSignature *))
+\vspace{8mm}
+\noindent\hspace*{\dimexpr\hintscolumnwidth+\separatorcolumnwidth}\begin{minipage}[t]{8cm}((( d.place|tex ))), ((( d.date|tex )))\par((* if signature *))\includegraphics[height=1.2cm]{((( signature )))}\par((* else *))\vspace{1cm}((* endif *))\rule{5cm}{0.4pt}\par ((( p.firstName|tex ))) ((( p.lastName|tex )))\end{minipage}
+((* endif *))
+\end{document}
+((* endif *))

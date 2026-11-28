@@ -1,0 +1,1 @@
+Roboto Slab is not packaged as OpenType in Debian's TeX Live. roboto.sty always declares it under XeLaTeX, but none of our templates use it, so these files are plain Roboto (Apache-2.0) copied under the Roboto Slab file names to satisfy that lookup.

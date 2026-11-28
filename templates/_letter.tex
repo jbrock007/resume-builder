@@ -1,0 +1,43 @@
+((= Anschreiben following DIN 5008 via KOMA-Script scrlttr2. variant: DIN (Form B) or DINmtext (Form A).
+    style: classic or modern (coloured name header). =))
+((* set c = d.cover or {} *))
+((* set r = c.recipient or {} *))
+\documentclass[((( variant ))),fontsize=11pt,paper=a4,parskip=half,enlargefirstpage=on,
+  fromalign=((( 'left' if style == 'modern' else 'right' ))),fromphone=true,fromemail=true,
+  fromrule=((( 'off' if style == 'modern' else 'afteraddress' ))),backaddress=plain,foldmarks=true]{scrlttr2}
+\usepackage{tgheros}\renewcommand\familydefault{\sfdefault}
+((* include '_preamble.tex' *))
+\setkomavar{fromname}{((( p.firstName|tex ))) ((( p.lastName|tex )))}
+\setkomavar{fromaddress}{((( p|addr('\\\\') )))}
+((* if p.phone *))\setkomavar{fromphone}{((( p.phone|tex )))}((* endif *))
+((* if p.email *))\setkomavar{fromemail}{((( p.email|tex )))}((* endif *))
+\setkomavar{backaddress}{((( ([p.firstName|tex ~ ' ' ~ p.lastName|tex, p|addr]|select|join(', ')) )))}
+\setkomavar{place}{((( d.place|tex )))}
+\setkomavar{date}{((( d.date|tex )))}
+((* if c.reference *))\setkomavar{yourref}{((( c.reference|tex )))}((* endif *))
+\setkomavar{subject}{((( c.subject|tex )))}
+\setkomavar*{enclseparator}{((( L.encl )))}
+\renewcommand*{\raggedsignature}{\raggedright}
+((* if signature *))
+\makeatletter\@setplength{sigbeforevskip}{2mm}\makeatother
+\setkomavar{signature}{\includegraphics[height=1.3cm]{((( signature )))}\\((( p.firstName|tex ))) ((( p.lastName|tex )))}
+((* else *))
+\setkomavar{signature}{((( p.firstName|tex ))) ((( p.lastName|tex )))}
+((* endif *))
+((* if style == 'modern' *))
+\setkomavar{firsthead}{%
+  {\color{accent}\rule{\linewidth}{3pt}}\\[6pt]
+  {\fontsize{22}{26}\selectfont\bfseries ((( p.firstName|tex ))) {\color{accent}((( p.lastName|tex )))}}((* if p.title *))\hfill{\color{muted}((( p.title|tex )))}((* endif *))\\[4pt]
+  {\small\color{muted}((( ([p|addr, p.phone|tex, p.email|tex]|select|join(' \\textbar{} ')) )))}}
+((* endif *))
+\begin{document}
+\begin{letter}{((( r|recipient )))}
+\opening{((( c.salutation|tex or ('Sehr geehrte Damen und Herren,' if lang == 'de' else 'Dear Sir or Madam,') )))}
+((* for para in c.body|paragraphs *))
+((( para )))
+
+((* endfor *))
+\closing{((( c.closing|tex or ('Mit freundlichen Grüßen' if lang == 'de' else 'Kind regards') )))}
+((* if c.enclosures *))\encl{((( c.enclosures|tex )))}((* endif *))
+\end{letter}
+\end{document}

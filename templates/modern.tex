@@ -1,0 +1,104 @@
+((= Modern two-column CV: coloured sidebar with round photo, contact, skills and languages. =))
+\documentclass[10pt,a4paper]{article}
+\usepackage[a4paper,top=1.6cm,bottom=1.6cm,left=1.2cm,right=1.5cm]{geometry}
+\usepackage{tgheros}\renewcommand\familydefault{\sfdefault}
+((* include '_preamble.tex' *))
+\usepackage{tikz,paracol,eso-pic}
+\definecolor{side}{HTML}{((( accent )))}
+\colorlet{sidetext}{white}
+\AddToShipoutPictureBG{\AtPageLowerLeft{\color{side!12}\rule{0.335\paperwidth}{\paperheight}}}
+\columnratio{0.30}\setlength{\columnsep}{1.0cm}
+\newcommand{\sidesection}[1]{\vspace{10pt}{\bfseries\color{side}\MakeUppercase{#1}}\par\vspace{2pt}{\color{side}\hrule height 0.6pt}\vspace{5pt}}
+\newcommand{\mainsection}[1]{\vspace{10pt}{\large\bfseries\color{side}#1}\par\vspace{3pt}{\color{side!50}\hrule height 0.6pt}\vspace{6pt}}
+((= Title and date stay on one row: a long title wraps inside its own box instead of pushing the date down. =))
+\newcommand{\entry}[4]{\noindent\parbox[t]{\dimexpr\linewidth-3.4cm}{\raggedright\bfseries\strut #1}\hfill\parbox[t]{3.3cm}{\raggedleft\strut{\small\color{muted}#3}}\par
+  {\color{side}#2}\ifx&#4&\else{\small\color{muted}\enspace\textperiodcentered\enspace #4}\fi\par\vspace{1pt}}
+\newcommand{\dated}[2]{\noindent\parbox[t]{\dimexpr\linewidth-1.4cm}{\raggedright\strut #1}\hfill\parbox[t]{1.3cm}{\raggedleft\strut{\small\color{muted}#2}}\par\vspace{3pt}}
+\begin{document}
+\begin{paracol}{2}
+((* if photo *))
+\begin{center}
+\begin{tikzpicture}
+\clip (0,0) circle (1.75cm);
+\node at (0,0) {\includegraphics[width=3.5cm]{((( photo )))}};
+\end{tikzpicture}
+\end{center}
+((* endif *))
+\sidesection{((( L.contact )))}
+\raggedright\small
+((* if p|addr *))((( p|addr('\\\\') )))\par\vspace{3pt}((* endif *))
+((* if p.phone *))((( p.phone|tex )))\par\vspace{3pt}((* endif *))
+((* if p.email *))\href{mailto:((( p.email|tex )))}{((( p.email|tex )))}\par\vspace{3pt}((* endif *))
+((* if p.linkedin *))((( p.linkedin|tex )))\par\vspace{3pt}((* endif *))
+((* if p.website *))((( p.website|tex )))\par\vspace{3pt}((* endif *))
+((* if p.birthDate or p.nationality *))
+\sidesection{((( L.personal )))}
+((* if p.birthDate *))((( L.born ))): ((( p.birthDate|tex )))\par\vspace{2pt}((* endif *))
+((* if p.nationality *))((( L.nationality ))): ((( p.nationality|tex )))\par((* endif *))
+((* endif *))
+((* if d.skills *))
+((* for s in d.skills *))
+\sidesection{((( s.category|tex )))}
+((( s['items']|tex )))\par
+((* endfor *))
+((* endif *))
+((* if d.languages *))
+\sidesection{((( L.languages )))}
+((* for l in d.languages *))\textbf{((( l.name|tex )))}\hfill ((( l.level|tex )))\par\vspace{2pt}
+((* endfor *))
+((* endif *))
+((* if d.interests *))
+\sidesection{((( L.interests )))}
+((( d.interests|tex )))\par
+((* endif *))
+
+\switchcolumn
+\normalsize
+{\fontsize{26}{30}\selectfont\bfseries ((( p.firstName|tex ))) \color{side}((( p.lastName|tex )))}\par\vspace{4pt}
+((* if p.title *)){\large\color{muted}((( p.title|tex )))}\par((* endif *))
+((* if d.summary *))
+\mainsection{((( L.profile )))}
+((( d.summary|tex )))\par
+((* endif *))
+((* if d.experience *))
+\mainsection{((( L.experience )))}
+((* for e in d.experience *))
+\entry{((( e.position|tex )))}{((( e.company|tex )))}{((( e.from|tex ))) -- ((( e.to|tex if e.to else '\\present' )))}{((( e.location|tex )))}
+((* if e.bullets|lines *))\begin{itemize}((* for b in e.bullets|lines *))\item ((( b )))((* endfor *))\end{itemize}((* endif *))
+\vspace{6pt}
+((* endfor *))
+((* endif *))
+((* if d.projects *))
+\mainsection{((( L.projects )))}
+((* for e in d.projects *))
+\entry{((( e.name|tex )))}{((( e.context|tex )))}{((( e|period )))}{((( e.link|tex )))}
+((* if e.bullets|lines *))\begin{itemize}((* for b in e.bullets|lines *))\item ((( b )))((* endfor *))\end{itemize}((* endif *))
+\vspace{6pt}
+((* endfor *))
+((* endif *))
+((* if d.education *))
+\mainsection{((( L.education )))}
+((* for e in d.education *))
+\entry{((( e.degree|tex )))}{((( e.school|tex )))}{((( e.from|tex ))) -- ((( e.to|tex if e.to else '\\present' )))}{((( e.location|tex )))}
+((* if e.details *)){\small ((( e.details|tex )))}\par((* endif *))
+\vspace{6pt}
+((* endfor *))
+((* endif *))
+((* if d.certifications *))
+\mainsection{((( L.certs )))}
+((* for c in d.certifications *))\dated{((( c.name|tex )))}{((( c.date|tex )))}
+((* endfor *))
+((* endif *))
+((* if d.awards *))
+\mainsection{((( L.awards )))}
+((* for c in d.awards *))\dated{((( c.name|tex )))}{((( c.date|tex )))}
+((* endfor *))
+((* endif *))
+((* if d.showSignature *))
+\vspace{1cm}
+((( d.place|tex ))), ((( d.date|tex )))\par
+((* if signature *))\includegraphics[height=1.2cm]{((( signature )))}\par((* else *))\vspace{1cm}((* endif *))
+\rule{5cm}{0.4pt}\par{}((( p.firstName|tex ))) ((( p.lastName|tex )))
+((* endif *))
+\end{paracol}
+\end{document}

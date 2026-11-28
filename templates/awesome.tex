@@ -1,0 +1,112 @@
+((= Awesome-CV (posquit0/Awesome-CV, LPPL). Compiled with XeLaTeX. =))
+\documentclass[11pt,a4paper]{awesome-cv}
+\usepackage[((( 'english' if lang == 'en' else 'ngerman' )))]{babel}
+\geometry{left=1.4cm, top=1.0cm, right=1.4cm, bottom=1.8cm, footskip=.5cm}
+\definecolor{awesome}{HTML}{((( accent )))}
+\setbool{acvSectionColorHighlight}{true}
+\renewcommand{\acvHeaderSocialSep}{\quad\textbar\quad}
+% Keep a section heading together with its first entry instead of leaving it alone at the bottom of a page.
+\usepackage{needspace}\let\acvOrigSection\cvsection\renewcommand{\cvsection}[1]{\needspace{7\baselineskip}\acvOrigSection{#1}}
+% The class pulls cvitems up by 4 mm at both ends; with multi-line bullets the last line then overlaps the
+% next entry. Same list, but no negative space at the end (redefined here, the class file stays unmodified).
+\renewenvironment{cvitems}{\vspace{-3.0mm}\begin{justify}\begin{itemize}[leftmargin=2ex, nosep, noitemsep]
+  \setlength{\parskip}{0pt}\renewcommand{\labelitemi}{\bullet}}{\end{itemize}\end{justify}\vspace{2.0mm}}
+% The class sizes the skills text at 0.9\textwidth, so a wide label ("3D / Simulation") pushes it past the margin.
+\renewenvironment{cvskills}{\vspace{\acvSectionContentTopSkip}\vspace{-2.0mm}\begin{center}\setlength\tabcolsep{1ex}
+  \setlength{\extrarowheight}{0pt}\begin{tabular*}{\textwidth}{@{}R{2.9cm} L{\textwidth - 2.9cm - 2ex}@{}}}
+  {\end{tabular*}\end{center}}
+((* if photo *))\photo[circle,noedge,right]{((( photo )))}((* endif *))
+\name{((( p.firstName|tex )))}{((( p.lastName|tex )))}
+((* if p.title *))\position{((( p.title|tex )))}((* endif *))
+((* if p|addr *))\address{((( p|addr )))}((* endif *))
+((* if p.phone *))\mobile{((( p.phone|tex )))}((* endif *))
+((* if p.email *))\email{((( p.email|tex )))}((* endif *))
+((* if p.website *))\homepage{((( p.website|tex )))}((* endif *))
+((* if p.linkedin *))\linkedin{((( p.linkedin.rstrip('/').split('/')|last|tex )))}((* endif *))
+((* set info = [] *))
+((* if p.birthDate *))((* set _ = info.append(L.born ~ ': ' ~ p.birthDate|tex ~ ((' in ' ~ p.birthPlace|tex) if p.birthPlace else '')) *))((* endif *))
+((* if p.nationality *))((* set _ = info.append(L.nationality ~ ': ' ~ p.nationality|tex) *))((* endif *))
+((* if p.maritalStatus *))((* set _ = info.append(L.marital ~ ': ' ~ p.maritalStatus|tex) *))((* endif *))
+((* if info *))\extrainfo{((( info|join('\\enskip\\cdotp\\enskip ') )))}((* endif *))
+\begin{document}
+\makecvheader[((( 'L' if photo else 'C' )))]
+\makecvfooter{((( d.date|tex )))}{((( p.firstName|tex ))) ((( p.lastName|tex )))~~~·~~~((( L.cv )))}{\thepage}
+
+((* if d.summary *))
+\cvsection{((( L.profile )))}
+
+\begin{cvparagraph}
+((( d.summary|tex )))
+\end{cvparagraph}
+((* endif *))
+
+((* if d.experience *))
+\cvsection{((( L.experience )))}
+
+\begin{cventries}
+((* for e in d.experience *))
+\cventry{((( e.position|tex )))}{((( e.company|tex )))}{((( e.location|tex )))}{((( e.from|tex ))) -- ((( e.to|tex if e.to else L.today )))}{%
+((* if e.bullets|lines *))\begin{cvitems}((* for b in e.bullets|lines *))\item {((( b )))}((* endfor *))\end{cvitems}((* endif *))}
+((* endfor *))
+\end{cventries}
+((* endif *))
+
+((* if d.projects *))
+\cvsection{((( L.projects )))}
+
+\begin{cventries}
+((* for e in d.projects *))
+\cventry{((( e.context|tex )))}{((( e.name|tex )))}{((( e.link|tex )))}{((( e|period )))}{%
+((* if e.bullets|lines *))\begin{cvitems}((* for b in e.bullets|lines *))\item {((( b )))}((* endfor *))\end{cvitems}((* endif *))}
+((* endfor *))
+\end{cventries}
+((* endif *))
+
+((* if d.education *))
+\cvsection{((( L.education )))}
+
+\begin{cventries}
+((* for e in d.education *))
+\cventry{((( e.degree|tex )))}{((( e.school|tex )))}{((( e.location|tex )))}{((( e.from|tex ))) -- ((( e.to|tex if e.to else L.today )))}{%
+((* if e.details *))\begin{cvitems}\item {((( e.details|tex )))}\end{cvitems}((* endif *))}
+((* endfor *))
+\end{cventries}
+((* endif *))
+
+((* if d.certifications *))
+\cvsection{((( L.certs )))}
+
+\begin{cvhonors}
+((* for c in d.certifications *))\cvhonor{((( c.name|tex )))}{}{}{((( c.date|tex )))}
+((* endfor *))
+\end{cvhonors}
+((* endif *))
+
+((* if d.awards *))
+\cvsection{((( L.awards )))}
+
+\begin{cvhonors}
+((* for c in d.awards *))\cvhonor{((( c.name|tex )))}{}{}{((( c.date|tex )))}
+((* endfor *))
+\end{cvhonors}
+((* endif *))
+
+((* if d.skills or d.languages or d.interests *))
+\cvsection{((( L.skills )))}
+
+\begin{cvskills}
+((* for s in d.skills *))\cvskill{((( s.category|tex )))}{((( s['items']|tex )))}
+((* endfor *))
+((* if d.languages *))\cvskill{((( L.languages )))}{((* for l in d.languages *))((( l.name|tex ))) (((( l.level|tex ))))((* if not loop.last *)), ((* endif *))((* endfor *))}((* endif *))
+((* if d.interests *))\cvskill{((( L.interests )))}{((( d.interests|tex )))}((* endif *))
+\end{cvskills}
+((* endif *))
+
+((* if d.showSignature *))
+\vspace{8mm}
+{\bodyfont\color{text}((( d.place|tex ))), ((( d.date|tex )))}\par
+((* if signature *))\includegraphics[height=1.2cm]{((( signature )))}\par((* else *))\vspace{1cm}((* endif *))
+{\color{graytext}\rule{5cm}{0.4pt}}\par
+{\bodyfont\color{text}((( p.firstName|tex ))) ((( p.lastName|tex )))}
+((* endif *))
+\end{document}

@@ -1,0 +1,79 @@
+((= Compact one-column CV that fits a lot on one page; photo optional and small. =))
+\documentclass[10pt,a4paper]{article}
+\usepackage[a4paper,margin=1.5cm]{geometry}
+\usepackage{lmodern}
+((* include '_preamble.tex' *))
+\newcommand{\csection}[1]{\vspace{7pt}{\bfseries\scshape\color{accent}#1}\par\vspace{1pt}\hrule\vspace{4pt}}
+((= Text left, date right on the same row; long text wraps in its own box instead of pushing the date down. =))
+\newcommand{\crow}[2]{\noindent\parbox[t]{\dimexpr\linewidth-3.5cm}{\raggedright\strut #1}\hfill\parbox[t]{3.4cm}{\raggedleft\strut{\color{muted}#2}}\par}
+\begin{document}
+\noindent
+\begin{minipage}[c]{\dimexpr\linewidth-((( '2.6cm' if photo else '0cm' )))}
+{\LARGE\bfseries ((( p.firstName|tex ))) ((( p.lastName|tex )))}\par((* if p.title *))\vspace{2pt}{\large\color{muted}((( p.title|tex )))}\par((* endif *))\vspace{4pt}
+\small
+((* set parts = [] *))
+((* if p|addr *))((* set _ = parts.append(p|addr) *))((* endif *))
+((* if p.phone *))((* set _ = parts.append(p.phone|tex) *))((* endif *))
+((* if p.email *))((* set _ = parts.append(p.email|tex) *))((* endif *))
+((* if p.linkedin *))((* set _ = parts.append(p.linkedin|tex) *))((* endif *))
+((* if p.website *))((* set _ = parts.append(p.website|tex) *))((* endif *))
+((( parts|join(' \\textbar{} ') )))\par
+((* if p.birthDate or p.nationality *))
+((* if p.birthDate *))((( L.born ))): ((( p.birthDate|tex )))((* if p.birthPlace *)) in ((( p.birthPlace|tex )))((* endif *))((* endif *))((* if p.birthDate and p.nationality *)) \textbar{} ((* endif *))((* if p.nationality *))((( L.nationality ))): ((( p.nationality|tex )))((* endif *))\par
+((* endif *))
+\end{minipage}((* if photo *))\hfill\begin{minipage}[c]{2.3cm}\includegraphics[width=2.3cm,height=2.95cm]{((( photo )))}\end{minipage}((* endif *))
+
+((* if d.summary *))
+\csection{((( L.profile )))}
+((( d.summary|tex )))\par
+((* endif *))
+((* if d.experience *))
+\csection{((( L.experience )))}
+((* for e in d.experience *))
+\crow{\textbf{((( e.position|tex )))}, ((( e.company|tex )))((* if e.location *)), ((( e.location|tex )))((* endif *))}{((( e.from|tex ))) -- ((( e.to|tex if e.to else '\\present' )))}
+((* if e.bullets|lines *))\begin{itemize}[itemsep=0pt,topsep=1pt]((* for b in e.bullets|lines *))\item ((( b )))((* endfor *))\end{itemize}((* endif *))
+\vspace{3pt}
+((* endfor *))
+((* endif *))
+((* if d.projects *))
+\csection{((( L.projects )))}
+((* for e in d.projects *))
+\crow{\textbf{((( e.name|tex )))}((* if e.context *)), ((( e.context|tex )))((* endif *))((* if e.link *)) {\color{muted}\textbar{} ((( e.link|tex )))}((* endif *))}{((( e|period )))}
+((* if e.bullets|lines *))\begin{itemize}[itemsep=0pt,topsep=1pt]((* for b in e.bullets|lines *))\item ((( b )))((* endfor *))\end{itemize}((* endif *))
+\vspace{3pt}
+((* endfor *))
+((* endif *))
+((* if d.education *))
+\csection{((( L.education )))}
+((* for e in d.education *))
+\crow{\textbf{((( e.degree|tex )))}, ((( e.school|tex )))((* if e.location *)), ((( e.location|tex )))((* endif *))}{((( e.from|tex ))) -- ((( e.to|tex if e.to else '\\present' )))}
+((* if e.details *)){\small ((( e.details|tex )))}\par((* endif *))
+\vspace{2pt}
+((* endfor *))
+((* endif *))
+((* if d.certifications *))
+\csection{((( L.certs )))}
+((* for c in d.certifications *))\crow{((( c.name|tex )))}{((( c.date|tex )))}\vspace{1pt}
+((* endfor *))
+((* endif *))
+((* if d.awards *))
+\csection{((( L.awards )))}
+((* for c in d.awards *))\crow{((( c.name|tex )))}{((( c.date|tex )))}\vspace{1pt}
+((* endfor *))
+((* endif *))
+((* if d.skills or d.languages or d.interests *))
+\csection{((( L.skills )))}
+\begin{tabular}{@{}>{\bfseries\raggedright\arraybackslash}p{3.2cm}p{\dimexpr\linewidth-3.2cm-2\tabcolsep}@{}}
+((* for s in d.skills *))((( s.category|tex ))) & ((( s['items']|tex ))) \\
+((* endfor *))
+((* if d.languages *))((( L.languages ))) & ((* for l in d.languages *))((( l.name|tex ))) (((( l.level|tex ))))((* if not loop.last *)), ((* endif *))((* endfor *)) \\
+((* endif *))
+((* if d.interests *))((( L.interests ))) & ((( d.interests|tex ))) \\
+((* endif *))
+\end{tabular}
+((* endif *))
+((* if d.showSignature *))
+\vspace{0.8cm}
+((( d.place|tex ))), ((( d.date|tex )))\hfill((* if signature *))\raisebox{-0.3\height}{\includegraphics[height=1cm]{((( signature )))}}((* else *))\rule{5cm}{0.4pt}((* endif *))
+((* endif *))
+\end{document}

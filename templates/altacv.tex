@@ -1,0 +1,119 @@
+((= AltaCV (liantze/AltaCV, LPPL). Two columns, round photo. Compiled with pdfLaTeX. =))
+\documentclass[10pt,a4paper,withhyper]{altacv}
+\pdfmapfile{+fontawesome5.map}\pdfmapfile{+roboto.map}\pdfmapfile{+lato.map}
+\geometry{left=1.25cm,right=1.25cm,top=1.5cm,bottom=1.5cm,columnsep=1.2cm}
+\usepackage{paracol}
+\usepackage[rm]{roboto}
+\usepackage[defaultsans]{lato}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage[((( 'english' if lang == 'en' else 'ngerman' )))]{babel}
+\definecolor{acc}{HTML}{((( accent )))}
+\colorlet{name}{black!90}
+\colorlet{tagline}{acc}
+\colorlet{heading}{acc!85!black}
+\colorlet{headingrule}{acc!35}
+\colorlet{subheading}{acc}
+\colorlet{accent}{acc}
+\colorlet{emphasis}{black!85}
+\colorlet{body}{black!70}
+\renewcommand{\namefont}{\Huge\rmfamily\bfseries}
+\renewcommand{\personalinfofont}{\footnotesize}
+\renewcommand{\cvsectionfont}{\LARGE\rmfamily\bfseries}
+\renewcommand{\cvsubsectionfont}{\large\bfseries}
+\renewcommand{\cvItemMarker}{{\small\textbullet}}
+((* if lang == 'de' *))\renewcommand{\locationname}{Ort}\renewcommand{\datename}{Zeitraum}((* endif *))
+\begin{document}
+\name{((( p.firstName|tex ))) ((( p.lastName|tex )))}
+((* if p.title *))\tagline{((( p.title|tex )))}((* endif *))
+((* if photo *))\photoR{2.8cm}{((( photo )))}((* endif *))
+\personalinfo{%
+((* if p.email *))  \email{((( p.email|tex )))}
+((* endif *))
+((* if p.phone *))  \phone{((( p.phone|tex )))}
+((* endif *))
+((* if p|addr *))  \mailaddress{((( p|addr )))}
+((* endif *))
+((* if p.website *))  \homepage{((( p.website|tex )))}
+((* endif *))
+((* if p.linkedin *))  \linkedin{((( p.linkedin.rstrip('/').split('/')|last|tex )))}
+((* endif *))
+((* if p.birthDate *))  \printinfo{\faBirthdayCake}{((( p.birthDate|tex )))((* if p.birthPlace *)) in ((( p.birthPlace|tex )))((* endif *))}
+((* endif *))
+((* if p.nationality *))  \printinfo{\faFlag}{((( p.nationality|tex )))}
+((* endif *))
+}
+\makecvheader
+\columnratio{0.6}
+\begin{paracol}{2}
+((* if d.summary *))
+\par\cvsection{((( L.profile )))}
+((( d.summary|tex )))\par\medskip
+((* endif *))
+((* if d.experience *))
+\par\cvsection{((( L.experience )))}
+((* for e in d.experience *))
+\cvevent{((( e.position|tex )))}{((( e.company|tex )))}{((( e.from|tex ))) -- ((( e.to|tex if e.to else L.today )))}{((( e.location|tex )))}
+((* if e.bullets|lines *))\begin{itemize}((* for b in e.bullets|lines *))\item ((( b )))((* endfor *))\end{itemize}((* endif *))
+((* if not loop.last *))\divider((* endif *))
+
+((* endfor *))
+((* endif *))
+((* if d.projects *))
+\par\cvsection{((( L.projects )))}
+((* for e in d.projects *))
+\cvevent{((( e.name|tex )))}{((( e.context|tex )))}{((( e|period )))}{((( e.link|tex )))}
+((* if e.bullets|lines *))\begin{itemize}((* for b in e.bullets|lines *))\item ((( b )))((* endfor *))\end{itemize}((* endif *))
+((* if not loop.last *))\divider((* endif *))
+
+((* endfor *))
+((* endif *))
+((* if d.showSignature *))
+\vspace{6mm}
+((( d.place|tex ))), ((( d.date|tex )))\par
+((* if signature *))\includegraphics[height=1.2cm]{((( signature )))}\par((* else *))\vspace{1cm}((* endif *))
+\rule{5cm}{0.4pt}\par{}((( p.firstName|tex ))) ((( p.lastName|tex )))
+((* endif *))
+
+\switchcolumn
+((* if d.education *))
+\par\cvsection{((( L.education )))}
+((* for e in d.education *))
+\cvevent{((( e.degree|tex )))}{((( e.school|tex )))}{((( e.from|tex ))) -- ((( e.to|tex if e.to else L.today )))}{((( e.location|tex )))}
+((* if e.details *))((( e.details|tex )))\par((* endif *))
+((* if not loop.last *))\divider((* endif *))
+
+((* endfor *))
+((* endif *))
+((* if d.skills *))
+\par\cvsection{((( L.skills )))}
+((* for s in d.skills *))
+\cvsubsection{((( s.category|tex )))}
+((* for t in s['items']|tags *))\cvtag{((( t )))}
+((* endfor *))
+
+((* endfor *))
+((* endif *))
+((* if d.languages *))
+\par\cvsection{((( L.languages )))}
+((* for l in d.languages *))\textbf{((( l.name|tex )))}\hfill ((( l.level|tex )))\par\smallskip
+((* endfor *))
+((* endif *))
+((* if d.certifications *))
+\par\cvsection{((( L.certs )))}
+((* for c in d.certifications *))\cvachievement{\faCertificate}{((( c.name|tex )))}{((( c.date|tex )))}
+((* if not loop.last *))\divider((* endif *))
+((* endfor *))
+((* endif *))
+((* if d.awards *))
+\par\cvsection{((( L.awards )))}
+((* for c in d.awards *))\cvachievement{\faTrophy}{((( c.name|tex )))}{((( c.date|tex )))}
+((* if not loop.last *))\divider((* endif *))
+((* endfor *))
+((* endif *))
+((* if d.interests *))
+\par\cvsection{((( L.interests )))}
+((* for t in d.interests|tags *))\cvtag{((( t )))}
+((* endfor *))
+((* endif *))
+\end{paracol}
+\end{document}

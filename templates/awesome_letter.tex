@@ -1,0 +1,38 @@
+((= Awesome-CV cover letter (posquit0/Awesome-CV, LPPL). Compiled with XeLaTeX. Not DIN 5008. =))
+((* set c = d.cover or {} *))
+((* set r = c.recipient or {} *))
+\documentclass[11pt,a4paper]{awesome-cv}
+\usepackage[((( 'english' if lang == 'en' else 'ngerman' )))]{babel}
+\geometry{left=1.4cm, top=1.0cm, right=1.4cm, bottom=1.8cm, footskip=.5cm}
+\definecolor{awesome}{HTML}{((( accent )))}
+\setbool{acvSectionColorHighlight}{true}
+\renewcommand{\acvHeaderSocialSep}{\quad\textbar\quad}
+((* if photo *))\photo[circle,noedge,right]{((( photo )))}((* endif *))
+\name{((( p.firstName|tex )))}{((( p.lastName|tex )))}
+((* if p.title *))\position{((( p.title|tex )))}((* endif *))
+((* if p|addr *))\address{((( p|addr )))}((* endif *))
+((* if p.phone *))\mobile{((( p.phone|tex )))}((* endif *))
+((* if p.email *))\email{((( p.email|tex )))}((* endif *))
+((* if p.website *))\homepage{((( p.website|tex )))}((* endif *))
+((* if p.linkedin *))\linkedin{((( p.linkedin.rstrip('/').split('/')|last|tex )))}((* endif *))
+\recipient{((( r.contact|tex )))}{((( r.company|tex or '~' )))((* if r|addr *))\\((( r|addr('\\\\') )))((* endif *))}
+\letterdate{((( d.place|tex )))((* if d.place *)), ((* endif *))((( d.date|tex )))}
+\lettertitle{((( c.subject|tex )))}
+\letteropening{((( c.salutation|tex or ('Sehr geehrte Damen und Herren,' if lang == 'de' else 'Dear Sir or Madam,') )))}
+\letterclosing{((( c.closing|tex or ('Mit freundlichen Grüßen' if lang == 'de' else 'Kind regards') )))}
+((* if c.enclosures *))\letterenclosure[((( L.encl )))]{((( c.enclosures|tex )))}((* endif *))
+((* if signature *))
+\renewcommand*{\letternamestyle}[1]{\includegraphics[height=1.2cm]{((( signature )))}\\{\fontsize{10pt}{1em}\bodyfont\bfseries\color{darktext} #1}}
+((* endif *))
+\begin{document}
+\makecvheader[((( 'L' if photo else 'C' )))]
+\makecvfooter{}{((( p.firstName|tex ))) ((( p.lastName|tex )))~~~·~~~((( 'Anschreiben' if lang == 'de' else 'Cover letter' )))}{}
+\makelettertitle
+\begin{cvletter}
+((* for para in c.body|paragraphs *))
+((( para )))
+
+((* endfor *))
+\end{cvletter}
+\makeletterclosing
+\end{document}
