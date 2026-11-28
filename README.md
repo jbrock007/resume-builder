@@ -87,6 +87,37 @@ The extra fonts the templates need are bundled in `texmf/`, and the app points T
 
 ---
 
+## No API key? Let Claude write it with the resume-tailor skill
+
+The AI buttons in the app need an Anthropic API key. If you don't have one, you can do the writing in a normal Claude chat (claude.ai or Claude Code) instead, using the skill in [`skills/resume-tailor`](skills/resume-tailor). You give Claude your CV and a job ad; it writes a tailored CV and cover letter and hands you one JSON file that you load into the app.
+
+The skill follows strict rules: it only uses facts from your own CV, mirrors the job ad's keywords for applicant tracking systems (ATS), and avoids phrases that make letters sound AI-written. It comes with `check_application.py`, which checks the JSON format, banned phrases and keyword coverage.
+
+### Install the skill
+
+**claude.ai (web or desktop app):**
+1. Download the `skills/resume-tailor` folder and zip it, so the zip contains the `resume-tailor` folder with `SKILL.md` inside. (On GitHub: *Code → Download ZIP*, unzip, then zip only `skills/resume-tailor`.)
+2. In Claude, open *Settings → Capabilities*, make sure code execution is on, then upload the zip under *Skills*.
+
+**Claude Code:**
+```bash
+# for all your projects
+mkdir -p ~/.claude/skills && cp -r skills/resume-tailor ~/.claude/skills/
+# or only for this repo: it is picked up from .claude/skills/
+mkdir -p .claude/skills && cp -r skills/resume-tailor .claude/skills/
+```
+
+### Use it
+
+1. **First time only: make your master profile.** In a new chat, attach your current CV (PDF or Word) or paste it, and say: *"Use the resume-tailor skill to build my master profile."* Check what Claude shows you, correct anything wrong, and save the file as `master.json`. If you already filled in the app, you can export it instead: *Daten → Daten als JSON speichern*.
+2. **For each job:** attach `master.json` and paste the job ad (or its link or PDF), and say: *"Tailor my CV and cover letter for this job."*
+3. Claude gives you a file like `Schmidt_Siemens_DataEngineer.json` and a short report on keyword coverage and anything you should double-check.
+4. **Load it into the app:** open http://localhost:8000, click **Daten → JSON-Datei laden**, and pick the file. Pick a design and download the PDF. A photo and signature you uploaded before are kept.
+
+Loading a file replaces the rest of what is in the app, so export your current data first if you want to keep it.
+
+---
+
 ## How it is built
 
 - `static/index.html`: the whole frontend, plain HTML and JavaScript, no build step.
