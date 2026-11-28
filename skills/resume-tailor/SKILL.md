@@ -1,17 +1,17 @@
 ---
 name: "resume-tailor"
-description: "Tailor a CV and cover letter to a job description and output one JSON file to upload into the Bewerbung Studio resume builder app. ATS-friendly, in the user's own voice, not AI-sounding. Use when the user pastes a job ad, a job URL or a job PDF and wants an application for it."
+description: "Tailor a CV and cover letter to a job description and output one JSON file to upload into the Resume Studio resume builder app. ATS-friendly, in the user's own voice, not AI-sounding. Use when the user pastes a job ad, a job URL or a job PDF and wants an application for it."
 ---
 
 # Resume Tailor
 
-Turns a job description into one JSON file that the user uploads to the Bewerbung Studio app (menu **Daten → JSON-Datei laden**). The file holds both the tailored CV and the cover letter. The app then renders it as a LaTeX PDF in any of its designs. No API key is needed: you (Claude) do the writing, the app only does the layout.
+Turns a job description into one JSON file that the user uploads to the Resume Studio app (menu **Data → Load JSON file**). The file holds both the tailored CV and the cover letter. The app then renders it as a LaTeX PDF in any of its designs. No API key is needed: you (Claude) do the writing, the app only does the layout.
 
 ## Step 0: the master profile
 
 Every application starts from the user's **master profile**: one JSON file in the schema below with everything true about them (all jobs, all bullets, all skills). Get it once, then reuse it.
 
-- If the user attached or pasted a JSON exported from the app (**Daten → Daten als JSON speichern**), that is the master.
+- If the user attached or pasted a JSON exported from the app (**Data → Save data as JSON**), that is the master.
 - Otherwise ask for their current CV (PDF, Word or pasted text) and build the master from it in the schema below. Show it back once and ask them to fix anything wrong before you tailor. Suggest they save it, for example as `master.json`, for next time.
 - Facts the user states in the chat during the conversation also count as true.
 - If they share old cover letters, read them for their voice (see "Voice" below).
@@ -44,7 +44,7 @@ Every application starts from the user's **master profile**: one JSON file in th
    - `closing`: "Kind regards" or "Mit freundlichen Grüßen". `enclosures`: "CV, certificates" or "Lebenslauf, Zeugnisse" (add transcripts if the ad asks for grades).
    - `jobAd`: the job ad URL if available, else the job title and company.
 6. **Run the checker** (`check_application.py`, next to this file) on the output with `keywords.txt`. Fix every schema error and every AI-phrase hit. Aim for 70%+ keyword coverage, but never add a keyword the user can't back up. If you can't run code (for example on claude.ai without code execution), go through the same checks by hand.
-7. **Deliver** the file as `<Lastname>_<Company>_<ShortRole>.json` (as a file, or in one code block the user can save) plus a short report: keyword coverage, gaps left out on purpose, and anything the user must check (for example a contact name you guessed). End with: "Open the app, click **Daten → JSON-Datei laden**, pick this file, pick a design and download the PDF. Your photo and signature already in the app are kept."
+7. **Deliver** the file as `<Lastname>_<Company>_<ShortRole>.json` (as a file, or in one code block the user can save) plus a short report: keyword coverage, gaps left out on purpose, and anything the user must check (for example a contact name you guessed). End with: "Open the app, click **Data → Load JSON file**, pick this file, pick a design and download the PDF. Your photo and signature already in the app are kept."
 
 ## Cover letter: structure and voice
 

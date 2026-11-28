@@ -1,15 +1,15 @@
 <!doctype html>
-<html lang="de">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bewerbung Studio · Lebenslauf und Anschreiben in LaTeX</title>
-<meta name="description" content="Lebenslauf und Anschreiben für Bewerbungen in Deutschland ausfüllen und als gesetztes LaTeX-PDF herunterladen.">
+<title>Resume Studio · CV and cover letter in LaTeX</title>
+<meta name="description" content="Fill in your CV and cover letter and download them as a typeset LaTeX PDF.">
 <meta name="theme-color" content="#F4F1EA">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231C1B19'/%3E%3Cpath d='M10 7h8l5 5v13H10z' fill='%23F4F1EA'/%3E%3Cpath d='M18 7v5h5' fill='%23C9C2B2'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* ================================================================
    Bewerbung Studio, "typesetter's desk"
@@ -34,7 +34,7 @@
   --rule-2:#D4CDBE;
   --ok:#2F7D4F; --warn:#B7791F; --err:#B42318;
 
-  --serif:"Instrument Serif",Georgia,"Times New Roman",serif;
+  --display:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;  /* headings: Inter at heavier weight, normal width */
   --sans:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
 
   --r-s:8px; --r:12px; --r-l:16px;
@@ -71,8 +71,8 @@ kbd{font:500 11px/1 var(--sans);padding:3px 5px;border-radius:5px;border:1px sol
 .brand{display:flex;align-items:center;gap:11px;margin-right:auto;min-width:0}
 .mark{width:34px;height:34px;border-radius:10px;background:var(--ink);display:grid;place-items:center;flex:none}
 .mark svg path.fold{fill:var(--accent)}
-.brand-name{font:400 23px/1 var(--serif);letter-spacing:-.01em;white-space:nowrap}
-.brand-name em{font-style:italic;color:var(--ink-3)}
+.brand-name{font:700 17px/1 var(--display);letter-spacing:-.02em;white-space:nowrap}
+.brand-name em{font-style:normal;font-weight:500;color:var(--ink-3)}
 .brand small{display:block;font:500 11.5px/1.3 var(--sans);color:var(--ink-3);margin-top:3px;letter-spacing:.01em}
 .saved{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-3);padding:0 6px;white-space:nowrap}
 .saved svg{color:var(--ok)}
@@ -99,8 +99,12 @@ nav.steps{padding:20px 14px 16px;border-right:1px solid var(--rule);display:flex
 .step.on{background:var(--panel);color:var(--ink);box-shadow:var(--lift)}
 .step.on::before{content:"";position:absolute;left:-14px;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:var(--accent)}
 .step.on .n{background:var(--ink);border-color:var(--ink);color:#fff}
-.step.done .n{background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent);font-size:0}
-.step.done .n::after{content:"";width:10px;height:5px;border:2px solid currentColor;border-top:0;border-right:0;margin-top:-3px;transform:rotate(-45deg);grid-area:1/1}
+/* every step keeps its number; a finished step shows it in the accent colour with a small tick badge */
+.step .n{position:relative}
+.step.done .n{background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent)}
+.step.done .n::after{content:"";position:absolute;right:-4px;bottom:-3px;width:13px;height:13px;border-radius:50%;border:2px solid var(--ground);
+  background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12 4 4 8-8'/%3E%3C/svg%3E") center/9px no-repeat}
+.step.on.done .n::after{border-color:var(--panel)}
 .progress{margin-top:auto;padding:14px 12px 4px}
 .progress .row{display:flex;justify-content:space-between;align-items:baseline}
 .progress b{font-size:12.5px;font-weight:600}
@@ -116,12 +120,12 @@ nav.steps{padding:20px 14px 16px;border-right:1px solid var(--rule);display:flex
 .page.on{display:block;animation:pageIn .32s var(--ease)}
 @keyframes pageIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .eyebrow{font:600 11px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 12px}
-.page h2{font:400 40px/1.05 var(--serif);letter-spacing:-.015em;margin:0 0 10px}
+.page h2{font:700 32px/1.15 var(--display);letter-spacing:-.028em;margin:0 0 10px}
 .page > p.sub{color:var(--ink-2);margin:0 0 28px;font-size:15px;max-width:54ch}
 .card{background:var(--panel);border:1px solid var(--rule);border-radius:var(--r-l);padding:20px 20px 18px;margin-bottom:16px}
 .card h3,.list-title{font-size:14px;font-weight:600;margin:0 0 14px;display:flex;align-items:center;gap:8px;letter-spacing:-.005em}
 .card h3 .hint,.list-title .hint{margin-left:auto;font-weight:400}
-.list-title{margin:30px 0 12px;font:400 24px/1.1 var(--serif)}
+.list-title{margin:32px 0 12px;font:700 18px/1.2 var(--display);letter-spacing:-.02em}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px}
 .grid .full{grid-column:1/-1}
 .f label{display:block;font-size:12px;font-weight:600;color:var(--ink-2);margin:0 0 6px}
@@ -265,7 +269,6 @@ textarea{min-height:100px;resize:vertical;line-height:1.6}
 .menu-pop hr{border:0;border-top:1px solid var(--rule);margin:6px 4px}
 .menu-pop .danger,.menu-pop .danger svg{color:var(--err)}
 
-.mobile-preview{display:none}
 
 /* one entrance on load */
 [data-enter]{animation:enter .55s var(--ease) both}
@@ -273,278 +276,252 @@ textarea{min-height:100px;resize:vertical;line-height:1.6}
 @keyframes enter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-/* ---------- responsive ---------- */
-@media (min-width:981px){body{overflow:hidden}}  /* desktop: the three columns scroll, the window never does */
-@media (max-width:1280px){.app{grid-template-columns:220px minmax(0,1fr) minmax(0,1fr)}#form{padding:30px 28px 0}.step .lbl small,.keys,.pager .where{display:none}}
-@media (max-width:1100px){.saved span{display:none}}
-@media (max-width:980px){
-  :root{--top:58px}
-  .app{grid-template-columns:1fr;grid-template-rows:auto;height:auto}
-  nav.steps{flex-direction:row;overflow-x:auto;padding:10px 12px;border-right:0;border-bottom:1px solid var(--rule);position:sticky;top:var(--top);z-index:10;background:color-mix(in srgb,var(--ground) 92%,transparent);backdrop-filter:blur(10px);scrollbar-width:none}
-  nav.steps::-webkit-scrollbar{display:none}
-  .rail-label,.progress,.step .lbl small,.step .cnt{display:none}
-  .step{white-space:nowrap;padding:6px 12px 6px 6px;gap:8px;border-radius:99px}
-  .step.on::before{display:none}
-  .step .n{width:24px;height:24px;font-size:11px}
-  #form{padding:24px 18px 0}
-  .page h2{font-size:34px}
-  .pager{padding-bottom:84px}
-  #preview{display:none;position:fixed;inset:var(--top) 0 0 0;z-index:15;border:0}
-  body.show-preview #preview{display:flex}
-  .mobile-preview{display:inline-flex;position:fixed;right:16px;bottom:16px;z-index:16;border-radius:99px;padding:12px 18px}
-  .brand small,.hide-sm{display:none}
-  .tpls{grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
-}
-@media (max-width:560px){
-  .top{padding:0 12px;gap:6px}.brand-name{font-size:20px}.mark{width:30px;height:30px}
-  .grid{grid-template-columns:1fr}.tpl small{display:none}
-  .page h2{font-size:30px}.page > p.sub{font-size:14px;margin-bottom:22px}
-  .card{padding:16px 14px}
-  .ptool{padding:10px 12px}.ptool select{max-width:140px}.ptool .hide-xs{display:none}
-  .paper-wrap{padding:18px 12px 90px}
-  .upload{gap:12px}
-}
+/* ---------- desktop only (no phone layout by request) ---------- */
+html,body{min-width:1180px}
+body{overflow-y:hidden}  /* the three columns scroll, the window never does vertically */
+@media (max-width:1280px){.app{grid-template-columns:224px minmax(0,1fr) minmax(0,1fr)}#form{padding:30px 28px 0}.step .lbl small,.keys,.pager .where{display:none}.saved span{display:none}}
+@media (min-width:1600px){.app{grid-template-columns:284px minmax(0,1fr) minmax(0,1.1fr)}.page,.pager{max-width:720px}.paper{max-width:700px}#form{padding:44px 56px 0}}
 </style>
 </head>
 <body>
-<a class="skip" href="#form">Zum Formular springen</a>
+<a class="skip" href="#form">Skip to the form</a>
 <header class="top" data-enter>
   <div class="brand">
     <div class="mark" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M6 2.5h8.5L19 7v14.5H6z" fill="#F4F1EA"/><path class="fold" d="M14.5 2.5V7H19z"/><path d="M8.5 11.5h7M8.5 14.5h7M8.5 17.5h4" stroke="#1C1B19" stroke-width="1.6" stroke-linecap="round"/></svg></div>
-    <div><div class="brand-name">Bewerbung <em>Studio</em></div><small>Lebenslauf &amp; Anschreiben, gesetzt in LaTeX</small></div>
+    <div><div class="brand-name">Resume <em>Studio</em></div><small>CV &amp; cover letter, typeset in LaTeX</small></div>
   </div>
-  <span class="saved" id="saved" title="Deine Daten bleiben nur in diesem Browser"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg><span>Im Browser gespeichert</span></span>
-  <div class="seg" id="langSeg" title="Sprache der Überschriften im PDF"><button data-lang="de">DE</button><button data-lang="en">EN</button></div>
+  <span class="saved" id="saved" title="Your data stays in this browser only"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg><span>Saved in this browser</span></span>
+  <span class="hint" style="margin-left:6px">PDF headings</span>
+  <div class="seg" id="langSeg" title="Language of the section headings inside the PDF (the website itself is English only)"><button data-lang="en">English</button><button data-lang="de">German</button></div>
   <div class="menu" id="menu">
-    <button class="iconbtn" id="menuBtn" aria-haspopup="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span class="hide-sm">Daten</span></button>
+    <button class="iconbtn" id="menuBtn" aria-haspopup="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span class="hide-sm">Data</span></button>
     <div class="menu-pop" role="menu">
-      <button id="loadSample"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>Beispiel laden</button>
-      <label><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m0 0L8 7m4-4 4 4M5 21h14"/></svg>JSON-Datei laden<input type="file" id="import" accept=".json" hidden></label>
-      <button id="export"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/></svg>Daten als JSON speichern</button>
+      <button id="loadSample"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>Load sample</button>
+      <label><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m0 0L8 7m4-4 4 4M5 21h14"/></svg>Load JSON file<input type="file" id="import" accept=".json" hidden></label>
+      <button id="export"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/></svg>Save data as JSON</button>
       <hr>
-      <button id="reset" class="danger"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Alles zurücksetzen</button>
+      <button id="reset" class="danger"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Reset everything</button>
     </div>
   </div>
 </header>
 
 <div class="app">
-  <nav class="steps" id="steps" aria-label="Schritte" data-enter="2"><div class="rail-label">Deine Bewerbung</div></nav>
+  <nav class="steps" id="steps" aria-label="Steps" data-enter="2"><div class="rail-label">Your application</div></nav>
 
   <main id="form" data-enter="2">
     <!-- 1 Design -->
-    <div class="page" data-title="Design" data-desc="Vorlage, Farbe, Optionen">
-      <h2>Wähle deinen Stil</h2>
-      <p class="sub">Vorlage, Farbe und Details. Du kannst alles jederzeit ändern, die Vorschau rechts zieht mit.</p>
-      <div class="card"><h3>Lebenslauf</h3><div class="tpls" id="resumeTpls"></div></div>
-      <div class="card"><h3>Anschreiben <span class="hint">DIN 5008 oder passend zur Vorlage</span></h3><div class="tpls" id="coverTpls"></div></div>
-      <div class="card"><h3>Akzentfarbe <span class="hint">gilt für PDF und diese Seite</span></h3><div class="swatches" id="swatches"></div></div>
+    <div class="page" data-title="Design" data-desc="Template, colour, options">
+      <h2>Choose your style</h2>
+      <p class="sub">Template, colour and details. Change anything at any time; the preview on the right follows along.</p>
+      <div class="card"><h3>CV</h3><div class="tpls" id="resumeTpls"></div></div>
+      <div class="card"><h3>Cover letter <span class="hint">German DIN 5008 or matching your CV</span></h3><div class="tpls" id="coverTpls"></div></div>
+      <div class="card"><h3>Accent colour <span class="hint">used in the PDF and on this page</span></h3><div class="swatches" id="swatches"></div></div>
       <div class="card">
-        <h3>Optionen</h3>
-        <label class="toggle"><span><b>Bewerbungsfoto anzeigen</b><small>In Deutschland üblich, aber freiwillig</small></span><input type="checkbox" class="switch" data-k="showPhoto"></label>
-        <label class="toggle"><span><b>Ort, Datum und Unterschrift im Lebenslauf</b><small>Klassisch beim deutschen Lebenslauf</small></span><input type="checkbox" class="switch" data-k="showSignature"></label>
+        <h3>Options</h3>
+        <label class="toggle"><span><b>Show photo</b><small>Common in Germany, but optional</small></span><input type="checkbox" class="switch" data-k="showPhoto"></label>
+        <label class="toggle"><span><b>Place, date and signature on the CV</b><small>Traditional on a German CV</small></span><input type="checkbox" class="switch" data-k="showSignature"></label>
         <div class="grid" style="margin-top:12px">
-          <div class="f"><label>Ort</label><input data-k="place" placeholder="Berlin"></div>
-          <div class="f"><label>Datum</label><input data-k="date" placeholder="TT.MM.JJJJ"></div>
+          <div class="f"><label>Place</label><input data-k="place" placeholder="Berlin"></div>
+          <div class="f"><label>Date</label><input data-k="date" placeholder="DD.MM.YYYY"></div>
         </div>
-        <div class="f" style="margin-top:16px"><label>Unterschrift</label>
-          <div class="upload"><div class="drop sig" data-drop="signature">+ Bild</div>
-            <div class="acts"><span class="hint">PNG mit transparentem Hintergrund sieht am besten aus.</span><button class="link" data-pick="signature">Unterschrift wählen</button><button class="link danger" data-clear="signature">Entfernen</button></div></div>
+        <div class="f" style="margin-top:16px"><label>Signature</label>
+          <div class="upload"><div class="drop sig" data-drop="signature">+ Image</div>
+            <div class="acts"><span class="hint">A PNG with a transparent background looks best.</span><button class="link" data-pick="signature">Choose signature</button><button class="link danger" data-clear="signature">Remove</button></div></div>
         </div>
       </div>
     </div>
 
     <!-- 2 Person -->
-    <div class="page" data-title="Persönliches" data-desc="Foto, Kontakt, Profil">
-      <h2>Über dich</h2>
-      <p class="sub">Kontaktdaten und ein kurzes Profil für den Kopf deines Lebenslaufs.</p>
+    <div class="page" data-title="Personal" data-desc="Photo, contact, profile">
+      <h2>About you</h2>
+      <p class="sub">Contact details and a short profile for the top of your CV.</p>
       <div class="card">
-        <h3>Foto</h3>
-        <div class="upload"><div class="drop" data-drop="personal.photo" title="Foto wählen oder hierher ziehen"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></div>
-          <div class="acts"><b>Bewerbungsfoto</b><span class="hint">Hochformat, neutraler Hintergrund. Wird auf 3,5 × 4,5 cm zugeschnitten. Du kannst es auch hierher ziehen.</span><button class="link" data-pick="personal.photo">Foto auswählen</button><button class="link danger" data-clear="personal.photo">Entfernen</button></div></div>
+        <h3>Photo</h3>
+        <div class="upload"><div class="drop" data-drop="personal.photo" title="Choose a photo or drop it here"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></div>
+          <div class="acts"><b>Application photo</b><span class="hint">Portrait, plain background. Cropped to 3.5 × 4.5 cm. You can also drop it here.</span><button class="link" data-pick="personal.photo">Choose photo</button><button class="link danger" data-clear="personal.photo">Remove</button></div></div>
       </div>
       <div class="card">
-        <h3>Kontakt</h3>
+        <h3>Contact</h3>
         <div class="grid">
-          <div class="f"><label>Vorname</label><input data-k="personal.firstName" autocomplete="given-name"></div>
-          <div class="f"><label>Nachname</label><input data-k="personal.lastName" autocomplete="family-name"></div>
-          <div class="f full"><label>Berufsbezeichnung</label><input data-k="personal.title" placeholder="z. B. Softwareentwickler"></div>
-          <div class="f"><label>E-Mail</label><input type="email" data-k="personal.email" autocomplete="email"></div>
-          <div class="f"><label>Telefon</label><input data-k="personal.phone" autocomplete="tel"></div>
-          <div class="f full"><label>Straße und Hausnummer</label><input data-k="personal.street" autocomplete="street-address"></div>
-          <div class="f"><label>PLZ</label><input data-k="personal.zip" autocomplete="postal-code"></div>
-          <div class="f"><label>Ort</label><input data-k="personal.city" autocomplete="address-level2"></div>
-          <div class="f"><label>LinkedIn / XING</label><input data-k="personal.linkedin"></div>
+          <div class="f"><label>First name</label><input data-k="personal.firstName" autocomplete="given-name"></div>
+          <div class="f"><label>Last name</label><input data-k="personal.lastName" autocomplete="family-name"></div>
+          <div class="f full"><label>Job title</label><input data-k="personal.title" placeholder="e.g. Software Engineer"></div>
+          <div class="f"><label>Email</label><input type="email" data-k="personal.email" autocomplete="email"></div>
+          <div class="f"><label>Phone</label><input data-k="personal.phone" autocomplete="tel"></div>
+          <div class="f full"><label>Street and number</label><input data-k="personal.street" autocomplete="street-address"></div>
+          <div class="f"><label>Postcode</label><input data-k="personal.zip" autocomplete="postal-code"></div>
+          <div class="f"><label>City</label><input data-k="personal.city" autocomplete="address-level2"></div>
+          <div class="f"><label>LinkedIn</label><input data-k="personal.linkedin"></div>
           <div class="f"><label>Website / GitHub</label><input data-k="personal.website"></div>
         </div>
       </div>
       <div class="card">
-        <h3>Persönliche Angaben <span class="hint">optional</span></h3>
+        <h3>Personal details <span class="hint">optional</span></h3>
         <div class="grid">
-          <div class="f"><label>Geburtsdatum</label><input data-k="personal.birthDate"></div>
-          <div class="f"><label>Geburtsort</label><input data-k="personal.birthPlace"></div>
-          <div class="f"><label>Staatsangehörigkeit</label><input data-k="personal.nationality"></div>
-          <div class="f"><label>Familienstand</label><input data-k="personal.maritalStatus"></div>
+          <div class="f"><label>Date of birth</label><input data-k="personal.birthDate"></div>
+          <div class="f"><label>Place of birth</label><input data-k="personal.birthPlace"></div>
+          <div class="f"><label>Nationality</label><input data-k="personal.nationality"></div>
+          <div class="f"><label>Marital status</label><input data-k="personal.maritalStatus"></div>
         </div>
-        <div class="note"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>Nach dem AGG sind diese Angaben freiwillig. Leere Felder erscheinen nicht im PDF.</span></div>
+        <div class="note"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>Under German anti-discrimination law (AGG) these are optional. Empty fields do not appear in the PDF.</span></div>
       </div>
       <div class="card">
-        <h3>Kurzprofil</h3>
-        <textarea data-k="summary" data-count="500" placeholder="2–4 Sätze: wer du bist, was du kannst, was du suchst."></textarea>
+        <h3>Profile</h3>
+        <textarea data-k="summary" data-count="500" placeholder="2–4 sentences: who you are, what you do well, what you are looking for."></textarea>
         <div class="ai-row">
-          <button class="ai primary" data-ai="summary" data-target="summary"><span class="sp">✦</span><span class="spin"></span>Aus meinen Daten schreiben</button>
-          <button class="ai" data-ai="polish" data-target="summary"><span class="sp">✦</span><span class="spin"></span>Verbessern</button>
+          <button class="ai primary" data-ai="summary" data-target="summary"><span class="sp">✦</span><span class="spin"></span>Write from my data</button>
+          <button class="ai" data-ai="polish" data-target="summary"><span class="sp">✦</span><span class="spin"></span>Improve</button>
         </div>
       </div>
     </div>
 
     <!-- 3 Experience -->
-    <div class="page" data-title="Erfahrung" data-desc="Jobs, Praktika, Thesis">
-      <h2>Berufserfahrung</h2>
-      <p class="sub">Neueste Position zuerst. Eine Zeile pro Punkt, am besten mit Ergebnis und Zahl.</p>
+    <div class="page" data-title="Experience" data-desc="Jobs, internships, thesis">
+      <h2>Work experience</h2>
+      <p class="sub">Most recent first. One line per bullet, ideally with a result and a number.</p>
       <div id="list-experience"></div>
-      <button class="add" data-add="experience"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Position hinzufügen</button>
+      <button class="add" data-add="experience"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add position</button>
     </div>
 
     <!-- 4 Projects -->
-    <div class="page" data-title="Projekte" data-desc="Uni, Hackathons, eigene">
-      <h2>Projekte</h2>
-      <p class="sub">Uni-Projekte, Hackathons und eigene Projekte. Zeig, was du gebaut hast und womit.</p>
+    <div class="page" data-title="Projects" data-desc="University, hackathons, own">
+      <h2>Projects</h2>
+      <p class="sub">University projects, hackathons and side projects. Show what you built and with what.</p>
       <div id="list-projects"></div>
-      <button class="add" data-add="projects"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Projekt hinzufügen</button>
+      <button class="add" data-add="projects"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add project</button>
     </div>
 
     <!-- 5 Education -->
-    <div class="page" data-title="Ausbildung" data-desc="Studium, Zertifikate, Preise">
-      <h2>Ausbildung</h2>
-      <p class="sub">Studium, Ausbildung und Schule, dazu Zertifikate, Auszeichnungen und Publikationen.</p>
+    <div class="page" data-title="Education" data-desc="Degrees, certificates, awards">
+      <h2>Education</h2>
+      <p class="sub">Degrees, training and school, plus certificates, awards and publications.</p>
       <div id="list-education"></div>
-      <button class="add" data-add="education"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Ausbildung hinzufügen</button>
-      <div class="list-title">Zertifikate &amp; Weiterbildungen</div>
+      <button class="add" data-add="education"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add education</button>
+      <div class="list-title">Certificates &amp; training</div>
       <div id="list-certifications"></div>
-      <button class="add" data-add="certifications"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Zertifikat hinzufügen</button>
-      <div class="list-title">Auszeichnungen &amp; Publikationen</div>
+      <button class="add" data-add="certifications"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add certificate</button>
+      <div class="list-title">Awards &amp; publications</div>
       <div id="list-awards"></div>
-      <button class="add" data-add="awards"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Auszeichnung oder Publikation hinzufügen</button>
+      <button class="add" data-add="awards"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add award or publication</button>
     </div>
 
     <!-- 6 Skills -->
-    <div class="page" data-title="Kenntnisse" data-desc="Skills, Sprachen, Interessen">
-      <h2>Kenntnisse &amp; Sprachen</h2>
-      <p class="sub">Gruppiere deine Fähigkeiten, z. B. „Programmierung“, „Tools“, „Methoden“. Einträge mit Komma trennen.</p>
+    <div class="page" data-title="Skills" data-desc="Skills, languages, interests">
+      <h2>Skills &amp; languages</h2>
+      <p class="sub">Group your skills, e.g. "Programming", "Tools", "Methods". Separate items with commas.</p>
       <div id="list-skills"></div>
-      <button class="add" data-add="skills"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Kategorie hinzufügen</button>
-      <div class="list-title">Sprachen</div>
+      <button class="add" data-add="skills"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add category</button>
+      <div class="list-title">Languages</div>
       <div id="list-languages"></div>
-      <button class="add" data-add="languages"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Sprache hinzufügen</button>
-      <div class="list-title">Interessen</div>
-      <div class="card"><input data-k="interests" placeholder="z. B. Klettern, Open Source, Fotografie"></div>
+      <button class="add" data-add="languages"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add language</button>
+      <div class="list-title">Interests</div>
+      <div class="card"><input data-k="interests" placeholder="e.g. Climbing, open source, photography"></div>
     </div>
 
     <!-- 7 Cover letter -->
-    <div class="page" data-title="Anschreiben" data-desc="Empfänger, Text, Entwurf">
-      <h2>Anschreiben</h2>
-      <p class="sub">Füge die Stellenanzeige ein und lass dir einen ersten Entwurf schreiben. Danach in deinen Worten anpassen.</p>
+    <div class="page" data-title="Cover letter" data-desc="Recipient, text, draft">
+      <h2>Cover letter</h2>
+      <p class="sub">Paste the job ad and get a first draft written. Then adjust it in your own words.</p>
       <div class="card">
-        <h3>Empfänger</h3>
+        <h3>Recipient</h3>
         <div class="grid">
-          <div class="f full"><label>Firma</label><input data-k="cover.recipient.company" autocomplete="organization"></div>
-          <div class="f full"><label>Ansprechpartner/in</label><input data-k="cover.recipient.contact" placeholder="z. B. Frau Dr. Maria Schmidt"></div>
-          <div class="f full"><label>Straße</label><input data-k="cover.recipient.street"></div>
-          <div class="f"><label>PLZ</label><input data-k="cover.recipient.zip"></div>
-          <div class="f"><label>Ort</label><input data-k="cover.recipient.city"></div>
+          <div class="f full"><label>Company</label><input data-k="cover.recipient.company" autocomplete="organization"></div>
+          <div class="f full"><label>Contact person</label><input data-k="cover.recipient.contact" placeholder="e.g. Dr. Maria Schmidt"></div>
+          <div class="f full"><label>Street</label><input data-k="cover.recipient.street"></div>
+          <div class="f"><label>Postcode</label><input data-k="cover.recipient.zip"></div>
+          <div class="f"><label>City</label><input data-k="cover.recipient.city"></div>
         </div>
       </div>
       <div class="card">
-        <h3>Stellenanzeige <span class="hint">nur für den Entwurf, wird nicht gedruckt</span></h3>
-        <textarea data-k="cover.jobAd" placeholder="Text der Stellenanzeige hier einfügen"></textarea>
+        <h3>Job ad <span class="hint">only used for the draft, not printed</span></h3>
+        <textarea data-k="cover.jobAd" placeholder="Paste the job ad here"></textarea>
       </div>
       <div class="card">
-        <h3>Brief</h3>
+        <h3>Letter</h3>
         <div class="grid">
-          <div class="f full"><label>Betreff</label><input data-k="cover.subject" placeholder="Bewerbung als … (Kennziffer …)"></div>
-          <div class="f"><label>Anrede</label><input data-k="cover.salutation" placeholder="Sehr geehrte Frau …,"></div>
-          <div class="f"><label>Referenz (optional)</label><input data-k="cover.reference"></div>
-          <div class="f full"><label>Text <span class="hint">· Absätze mit Leerzeile trennen</span></label><textarea data-k="cover.body" data-count="2200" style="min-height:280px"></textarea></div>
+          <div class="f full"><label>Subject</label><input data-k="cover.subject" placeholder="Application for … (ref. …)"></div>
+          <div class="f"><label>Salutation</label><input data-k="cover.salutation" placeholder="Dear Ms …,"></div>
+          <div class="f"><label>Reference (optional)</label><input data-k="cover.reference"></div>
+          <div class="f full"><label>Text <span class="hint">· separate paragraphs with a blank line</span></label><textarea data-k="cover.body" data-count="2200" style="min-height:280px"></textarea></div>
         </div>
         <div class="ai-row">
-          <button class="ai primary" data-ai="cover" data-target="cover.body"><span class="sp">✦</span><span class="spin"></span>Entwurf schreiben</button>
-          <button class="ai" data-ai="polish" data-target="cover.body"><span class="sp">✦</span><span class="spin"></span>Verbessern</button>
-          <button class="ai" data-ai="translate" data-target="cover.body"><span class="sp"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg></span><span class="spin"></span>Übersetzen</button>
+          <button class="ai primary" data-ai="cover" data-target="cover.body"><span class="sp">✦</span><span class="spin"></span>Write draft</button>
+          <button class="ai" data-ai="polish" data-target="cover.body"><span class="sp">✦</span><span class="spin"></span>Improve</button>
+          <button class="ai" data-ai="translate" data-target="cover.body"><span class="sp"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg></span><span class="spin"></span>Translate</button>
         </div>
         <div class="grid" style="margin-top:16px">
-          <div class="f"><label>Grußformel</label><input data-k="cover.closing" placeholder="Mit freundlichen Grüßen"></div>
-          <div class="f"><label>Anlagen</label><input data-k="cover.enclosures" placeholder="Lebenslauf, Zeugnisse"></div>
+          <div class="f"><label>Closing</label><input data-k="cover.closing" placeholder="Kind regards"></div>
+          <div class="f"><label>Enclosures</label><input data-k="cover.enclosures" placeholder="CV, certificates"></div>
         </div>
       </div>
     </div>
 
     <div class="pager">
-      <button class="iconbtn" id="prev"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m6-6-6 6 6 6"/></svg>Zurück</button>
+      <button class="iconbtn" id="prev"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m6-6-6 6 6 6"/></svg>Back</button>
       <span class="where" id="where"></span>
-      <button class="btn" id="next">Weiter</button>
+      <button class="btn" id="next">Next</button>
     </div>
   </main>
 
-  <section id="preview" aria-label="Vorschau" data-enter="3">
+  <section id="preview" aria-label="Preview" data-enter="3">
     <div class="ptool">
-      <div class="seg" id="whichSeg"><button data-which="resume">Lebenslauf</button><button data-which="cover">Anschreiben</button></div>
-      <select id="tplSel" title="Vorlage wechseln" aria-label="Vorlage"></select>
-      <span class="live" id="live"><i></i><span>Bereit</span></span>
+      <div class="seg" id="whichSeg"><button data-which="resume">CV</button><button data-which="cover">Cover letter</button></div>
+      <select id="tplSel" title="Switch template" aria-label="Template"></select>
+      <span class="live" id="live"><i></i><span>Ready</span></span>
       <span class="grow"></span>
-      <button class="iconbtn ghost hide-xs" id="openPdf" title="PDF in neuem Tab öffnen"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></button>
-      <button class="iconbtn ghost hide-xs" id="dltex" title="LaTeX-Quelltext herunterladen">.tex</button>
-      <button class="btn accent" id="download" title="PDF herunterladen (Strg+S)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/></svg>PDF</button>
+      <button class="iconbtn ghost hide-xs" id="openPdf" title="Open the PDF in a new tab"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></button>
+      <button class="iconbtn ghost hide-xs" id="dltex" title="Download the LaTeX source">.tex</button>
+      <button class="btn accent" id="download" title="Download PDF (Ctrl+S)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/></svg>PDF</button>
     </div>
     <div class="paper-wrap"><div class="paper" id="paper">
-      <div class="ph-empty" id="empty"><div class="ghost-lines"><i></i><i></i><i></i><i></i><i></i></div><p>Lade das Beispiel oder fülle das Formular aus. Dein PDF erscheint hier.</p><button class="iconbtn" id="emptySample">Beispiel laden</button></div>
-      <iframe id="pdf" title="PDF-Vorschau"></iframe>
+      <div class="ph-empty" id="empty"><div class="ghost-lines"><i></i><i></i><i></i><i></i><i></i></div><p>Load the sample or fill in the form. Your PDF appears here.</p><button class="iconbtn" id="emptySample">Load sample</button></div>
+      <iframe id="pdf" title="PDF preview"></iframe>
     </div></div>
   </section>
 </div>
 
-<button class="btn mobile-preview" id="mobilePreview">Vorschau</button>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 const thumb = id => `<div class="mini img"><img src="/static/thumbs/${id}.png" alt="" loading="lazy"></div>`;
 const RESUME_TPLS = [
-  ["lebenslauf","Klassisch","Tabellarisch, Foto, Unterschrift"],
-  ["awesome","Awesome-CV","Elegant, rundes Foto, sehr beliebt", "Open Source"],
-  ["altacv","AltaCV","Zwei Spalten, Skill-Tags", "Open Source"],
-  ["moderncv_classic","moderncv Classic","Zeitlos, Datumsspalte links", "Open Source"],
-  ["moderncv_banking","moderncv Banking","Zentriert, seriös, schlicht", "Open Source"],
-  ["modern","Modern","Seitenleiste, rundes Foto"],
-  ["compact","Kompakt","Eine Seite, viel Inhalt"],
+  ["lebenslauf","Classic German","Tabular, photo, signature"],
+  ["awesome","Awesome-CV","Elegant, round photo, very popular", "Open Source"],
+  ["altacv","AltaCV","Two columns, skill tags", "Open Source"],
+  ["moderncv_classic","moderncv Classic","Timeless, dates on the left", "Open Source"],
+  ["moderncv_banking","moderncv Banking","Centred, formal, plain", "Open Source"],
+  ["modern","Modern","Sidebar, round photo"],
+  ["compact","Compact","One page, lots of content"],
 ].map(([id, n, d, tag]) => [id, n, d, thumb(id), tag]);
 const COVER_TPLS = [
-  ["din_b","DIN 5008 B","Standard, Anschrift 45 mm"],
-  ["din_a","DIN 5008 A","Anschrift 27 mm, mehr Platz"],
-  ["modern_letter","Modern DIN","Farbiger Kopf, DIN 5008"],
-  ["awesome_letter","Awesome-CV","Passt zum Awesome-CV", "Open Source"],
-  ["moderncv_letter","moderncv","Passt zu moderncv", "Open Source"],
+  ["din_b","DIN 5008 B","German standard, address at 45 mm"],
+  ["din_a","DIN 5008 A","Address at 27 mm, more room"],
+  ["modern_letter","Modern DIN","Coloured header, DIN 5008"],
+  ["awesome_letter","Awesome-CV","Matches Awesome-CV", "Open Source"],
+  ["moderncv_letter","moderncv","Matches moderncv", "Open Source"],
 ].map(([id, n, d, tag]) => [id, n, d, thumb(id), tag]);
 const COLORS = ["#1F4E79","#0F766E","#7F1D1D","#334155","#166534","#6D28D9","#B45309"];
 const LISTS = {
-  experience: {title:e=>e.position||"Neue Position", sub:e=>[e.company, range(e)].filter(Boolean).join(" · "),
-    fields:[["position","Position","full"],["company","Firma"],["location","Ort"],["from","Von","","MM/JJJJ"],["to","Bis","","leer = heute"],["bullets","Aufgaben & Erfolge · eine Zeile pro Punkt","full textarea"]]},
-  education: {title:e=>e.degree||"Neue Ausbildung", sub:e=>[e.school, range(e)].filter(Boolean).join(" · "),
-    fields:[["degree","Abschluss","full"],["school","Hochschule / Schule"],["location","Ort"],["from","Von"],["to","Bis"],["details","Details (Note, Schwerpunkt)","full"]]},
-  projects: {title:e=>e.name||"Neues Projekt", sub:e=>[e.context, [e.from, e.to].filter(Boolean).join(" – ")].filter(Boolean).join(" · "),
-    fields:[["name","Projektname","full"],["context","Rahmen","full","z. B. Hackathon XY – 1. Platz, Masterprojekt TU Ilmenau"],
-      ["from","Von","","MM/JJJJ oder Jahr"],["to","Bis","","leer = nur ein Datum"],["link","Link (optional)","full","github.com/…"],
-      ["bullets","Was du gemacht hast · eine Zeile pro Punkt","full textarea"]]},
-  certifications: {title:e=>e.name||"Neues Zertifikat", sub:e=>e.date||"",
-    fields:[["name","Bezeichnung","full"],["date","Jahr"]]},
-  awards: {title:e=>e.name||"Neue Auszeichnung", sub:e=>e.date||"",
-    fields:[["name","Auszeichnung oder Publikation","full"],["date","Jahr"]]},
-  skills: {title:e=>e.category||"Neue Kategorie", sub:e=>e.items||"",
-    fields:[["category","Kategorie"],["items","Kenntnisse (kommagetrennt)","full"]]},
-  languages: {title:e=>e.name||"Neue Sprache", sub:e=>e.level||"",
-    fields:[["name","Sprache"],["level","Niveau","","z. B. C1, Muttersprache"]]},
+  experience: {title:e=>e.position||"New position", sub:e=>[e.company, range(e)].filter(Boolean).join(" · "),
+    fields:[["position","Position","full"],["company","Company"],["location","Location"],["from","From","","MM/YYYY"],["to","To","","empty = present"],["bullets","Tasks & results · one line per bullet","full textarea"]]},
+  education: {title:e=>e.degree||"New education", sub:e=>[e.school, range(e)].filter(Boolean).join(" · "),
+    fields:[["degree","Degree","full"],["school","University / school"],["location","Location"],["from","From"],["to","To"],["details","Details (grade, focus, thesis)","full"]]},
+  projects: {title:e=>e.name||"New project", sub:e=>[e.context, [e.from, e.to].filter(Boolean).join(" – ")].filter(Boolean).join(" · "),
+    fields:[["name","Project name","full"],["context","Context","full","e.g. Hackathon XY – 1st place, Master's project TU Ilmenau"],
+      ["from","From","","MM/YYYY or year"],["to","To","","empty = single date"],["link","Link (optional)","full","github.com/…"],
+      ["bullets","What you did · one line per bullet","full textarea"]]},
+  certifications: {title:e=>e.name||"New certificate", sub:e=>e.date||"",
+    fields:[["name","Name","full"],["date","Year"]]},
+  awards: {title:e=>e.name||"New award", sub:e=>e.date||"",
+    fields:[["name","Award or publication","full"],["date","Year"]]},
+  skills: {title:e=>e.category||"New category", sub:e=>e.items||"",
+    fields:[["category","Category"],["items","Skills (comma separated)","full"]]},
+  languages: {title:e=>e.name||"New language", sub:e=>e.level||"",
+    fields:[["name","Language"],["level","Level","","e.g. C1, native"]]},
 };
-function range(e){ return e.from ? `${e.from} – ${e.to || "heute"}` : ""; }
+function range(e){ return e.from ? `${e.from} – ${e.to || "present"}` : ""; }
 const today = () => new Date().toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric"});
-const EMPTY = {lang:"de",accent:"#1F4E79",showPhoto:true,showSignature:true,place:"",date:today(),
+const EMPTY = {lang:"en",accent:"#1F4E79",showPhoto:true,showSignature:true,place:"",date:today(),
   resumeTemplate:"lebenslauf",coverTemplate:"din_b",personal:{},summary:"",experience:[],projects:[],education:[],certifications:[],awards:[],skills:[],languages:[],interests:"",signature:"",cover:{recipient:{}}};
 
 let data;
@@ -557,7 +534,7 @@ const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;
 function save(){
   let ok = true; try { localStorage.setItem("cvdata", JSON.stringify(data)); } catch { ok = false; }
   const s = $("#saved"); s.classList.toggle("bad", !ok);
-  s.querySelector("span").textContent = ok ? "Im Browser gespeichert" : "Nicht gespeichert (Speicher voll)";
+  s.querySelector("span").textContent = ok ? "Saved in this browser" : "Not saved (browser storage full)";
   schedule(); updateProgress(); }
 
 /* ---- steps ---- */
@@ -565,19 +542,19 @@ const pages = $$(".page");
 pages.forEach((p, i) => { const b = document.createElement("button"); b.className = "step";
   b.innerHTML = `<span class="n">${i + 1}</span><span class="lbl"><b>${p.dataset.title}</b><small>${p.dataset.desc || ""}</small></span><span class="cnt"></span>`;
   b.onclick = () => go(i); $("#steps").append(b);
-  p.insertAdjacentHTML("afterbegin", `<p class="eyebrow">Schritt ${i + 1} von ${pages.length}</p>`); });
-$("#steps").insertAdjacentHTML("beforeend", `<div class="progress"><div class="row"><b>Fortschritt</b><small id="ptext"></small></div><div class="bar"><i id="pbar"></i></div>
-  <div class="keys"><span><kbd>Strg</kbd><kbd>S</kbd> PDF herunterladen</span><span><kbd>Alt</kbd><kbd>←</kbd><kbd>→</kbd> Schritt wechseln</span></div></div>`);
+  p.insertAdjacentHTML("afterbegin", `<p class="eyebrow">Step ${i + 1} of ${pages.length}</p>`); });
+$("#steps").insertAdjacentHTML("beforeend", `<div class="progress"><div class="row"><b>Progress</b><small id="ptext"></small></div><div class="bar"><i id="pbar"></i></div>
+  <div class="keys"><span><kbd>Ctrl</kbd><kbd>S</kbd> Download PDF</span><span><kbd>Alt</kbd><kbd>←</kbd><kbd>→</kbd> Switch step</span></div></div>`);
 function go(i){ page = Math.max(0, Math.min(pages.length - 1, i));
   pages.forEach((p, j) => p.classList.toggle("on", j === page)); $$(".step").forEach((s, j) => s.classList.toggle("on", j === page));
   $("#prev").hidden = page === 0;
-  $("#next").innerHTML = page === pages.length - 1 ? "PDF herunterladen" : `Weiter: ${pages[page + 1].dataset.title} <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>`;
+  $("#next").innerHTML = page === pages.length - 1 ? "Download PDF" : `Next: ${pages[page + 1].dataset.title} <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>`;
   $("#where").textContent = `${page + 1} / ${pages.length}`;
   // On phones the steps are a horizontal strip: keep the current one visible (scroll the strip only, never the window).
   const nav = $("#steps"), st = $$(".step")[page];
   if (st && nav.scrollWidth > nav.clientWidth) nav.scrollTo({left: st.offsetLeft - 12, behavior: "smooth"});
   $("#form").scrollTop = 0;
-  const w = pages[page].dataset.title === "Anschreiben" ? "cover" : (page === 0 ? which : "resume");
+  const w = pages[page].dataset.title === "Cover letter" ? "cover" : (page === 0 ? which : "resume");
   if (w !== which) setWhich(w); }
 $("#prev").onclick = () => go(page - 1);
 $("#next").onclick = () => page === pages.length - 1 ? $("#download").click() : go(page + 1);
@@ -611,7 +588,7 @@ $("#tplSel").onchange = e => { const cover = which === "cover", key = cover ? "c
 function swatches(){
   const cur = (data.accent || "#1F4E79").toUpperCase();
   $("#swatches").innerHTML = COLORS.map(c => `<button class="sw${c === cur ? " on" : ""}" style="background:${c}" data-c="${c}" title="${c}"></button>`).join("")
-    + `<input type="color" value="${cur}" title="Eigene Farbe">`;
+    + `<input type="color" value="${cur}" title="Custom colour">`;
   $$("#swatches .sw").forEach(b => b.onclick = () => setAccent(b.dataset.c));
   $("#swatches input").oninput = e => setAccent(e.target.value, true);
 }
@@ -638,8 +615,8 @@ picker.onchange = () => { const f = picker.files[0]; if (!f) return; const r = n
     // An uploaded photo/signature should actually appear: switch its "show" toggle on.
     const show = pickKey === "signature" ? "showSignature" : "showPhoto";
     if (!data[show]) { data[show] = true; const t = $(`[data-k="${show}"]`); if (t) t.checked = true; save(); }
-    toast("Bild hinzugefügt"); refresh(); })
-    .catch(() => toast(`Dieses Bildformat kann der Browser nicht öffnen (${f.type || f.name.split(".").pop()}). Bitte als JPG oder PNG speichern.`, true));
+    toast("Image added"); refresh(); })
+    .catch(() => toast(`Your browser cannot open this image format (${f.type || f.name.split(".").pop()}). Please save it as JPG or PNG.`, true));
   r.readAsDataURL(f); };
 $$("[data-drop]").forEach(el => el.onclick = () => pick(el.dataset.drop));
 // Drag and drop a photo or signature straight onto its frame.
@@ -653,7 +630,7 @@ $$("[data-drop]").forEach(el => {
 function counter(el){ const max = +el.dataset.count; if (!max) return;
   let c = el.nextElementSibling?.classList.contains("count") ? el.nextElementSibling : null;
   if (!c) { c = document.createElement("small"); c.className = "count"; el.after(c); }
-  const n = el.value.length; c.textContent = `${n} / ${max} Zeichen` + (n > max ? " · eher kürzen" : ""); c.classList.toggle("over", n > max); }
+  const n = el.value.length; c.textContent = `${n} / ${max} characters` + (n > max ? " · consider shortening" : ""); c.classList.toggle("over", n > max); }
 $$("[data-pick]").forEach(el => el.onclick = () => pick(el.dataset.pick));
 $$("[data-clear]").forEach(b => b.onclick = () => { set(b.dataset.clear, ""); $$(`[data-drop="${b.dataset.clear}"]`).forEach(showImg); });
 // Photos are cropped to 7:9 portrait (the 3.5 x 4.5 cm German "Bewerbungsfoto"), so no template has to stretch them.
@@ -673,12 +650,12 @@ const ICON = {
 };
 function renderList(name){
   const cfg = LISTS[name], box = $(`#list-${name}`), items = (data[name] ||= []);
-  if (!items.length) { box.innerHTML = `<div class="empty"><b>Noch nichts eingetragen</b><span>Leere Abschnitte erscheinen nicht im PDF.</span></div>`; return; }
+  if (!items.length) { box.innerHTML = `<div class="empty"><b>Nothing here yet</b><span>Empty sections do not appear in the PDF.</span></div>`; return; }
   box.innerHTML = "";
   items.forEach((item, i) => {
     const el = document.createElement("div"); el.className = "entry" + (openEntry[name] === i ? " open" : "");
     el.innerHTML = `<div class="entry-h"><span class="dot"></span><div class="t"><b>${esc(cfg.title(item))}</b><small>${esc(cfg.sub(item))}</small></div>
-      <div class="tools">${i ? `<button data-a="up" title="Nach oben">${ICON.up}</button>` : ""}<button class="del" data-a="del" title="Löschen">${ICON.del}</button></div>${ICON.chev}</div>
+      <div class="tools">${i ? `<button data-a="up" title="Move up">${ICON.up}</button>` : ""}<button class="del" data-a="del" title="Delete">${ICON.del}</button></div>${ICON.chev}</div>
       <div class="entry-b"><div class="grid"></div></div>`;
     const grid = el.querySelector(".grid");
     cfg.fields.forEach(([k, lab, cls = "", ph = ""]) => {
@@ -689,7 +666,7 @@ function renderList(name){
       inp.oninput = () => { item[k] = inp.value; el.querySelector(".t b").textContent = cfg.title(item); el.querySelector(".t small").textContent = cfg.sub(item); save(); };
       grid.append(f);
       if (ta) { const row = document.createElement("div"); row.className = "ai-row";
-        row.innerHTML = `<button class="ai primary"><span class="sp">✦</span><span class="spin"></span>In Erfolge umschreiben</button><button class="ai"><span class="sp">✦</span><span class="spin"></span>Verbessern</button>`;
+        row.innerHTML = `<button class="ai primary"><span class="sp">✦</span><span class="spin"></span>Rewrite as achievements</button><button class="ai"><span class="sp">✦</span><span class="spin"></span>Improve</button>`;
         const [b1, b2] = row.querySelectorAll("button");
         const apply = t => { item[k] = t; inp.value = t; save(); };
         b1.onclick = () => runAI("bullets", inp.value, apply, b1); b2.onclick = () => runAI("polish", inp.value, apply, b2);
@@ -697,7 +674,7 @@ function renderList(name){
     });
     el.querySelector(".entry-h").onclick = e => {
       const a = e.target.closest("[data-a]")?.dataset.a;
-      if (a === "del") { if (!confirm("Eintrag löschen?")) return; items.splice(i, 1); openEntry[name] = -1; save(); return renderList(name); }
+      if (a === "del") { if (!confirm("Delete this entry?")) return; items.splice(i, 1); openEntry[name] = -1; save(); return renderList(name); }
       if (a === "up") { [items[i - 1], items[i]] = [items[i], items[i - 1]]; openEntry[name] = i - 1; save(); return renderList(name); }
       openEntry[name] = openEntry[name] === i ? -1 : i; renderList(name);
     };
@@ -709,15 +686,15 @@ $$("[data-add]").forEach(b => b.onclick = () => { const n = b.dataset.add; data[
 
 /* ---- AI ---- */
 async function runAI(task, text, apply, btn){
-  if (["polish","bullets","translate"].includes(task) && !text.trim()) return toast("Bitte zuerst etwas Text eingeben.", true);
+  if (["polish","bullets","translate"].includes(task) && !text.trim()) return toast("Please enter some text first.", true);
   btn.disabled = true;
   const lang = task === "translate" ? (data.lang === "de" ? "en" : "de") : data.lang;
   try {
     const r = await fetch("/api/ai", {method:"POST", headers:{"Content-Type":"application/json"},
       body: JSON.stringify({task, text, lang, context:{resume: strip(data), jobAd: data.cover?.jobAd || ""}})});
     const j = await r.json(); if (!r.ok) throw new Error(j.detail || r.statusText);
-    apply(j.text); toast("Fertig. Bitte kurz prüfen und in deinen Worten anpassen.");
-  } catch (e) { toast("KI-Fehler: " + e.message, true); } finally { btn.disabled = false; }
+    apply(j.text); toast("Done. Please check it and adjust it in your own words.");
+  } catch (e) { toast("Writing helper error: " + e.message, true); } finally { btn.disabled = false; }
 }
 function strip(d){ const c = structuredClone(d); if (c.personal) delete c.personal.photo; delete c.signature; if (c.cover) delete c.cover.jobAd; return c; }
 $$("[data-ai]").forEach(b => b.onclick = () => { const k = b.dataset.target;
@@ -728,26 +705,24 @@ let timer, lastUrl, seq = 0;
 function schedule(){ clearTimeout(timer); timer = setTimeout(refresh, 1200); }
 function setWhich(w, now){ which = w; $$("#whichSeg button").forEach(b => b.classList.toggle("on", b.dataset.which === w)); fillTplSel(); if (now !== false) refresh(); }
 function payload(){ return {kind: which, template: which === "cover" ? data.coverTemplate : data.resumeTemplate, data}; }
-function live(state, text){ const l = $("#live"); l.className = "live " + (state || ""); l.querySelector("span").textContent = text; l.title = "Vorschau: " + text; $("#paper").classList.toggle("busy", state === "busy"); }
+function live(state, text){ const l = $("#live"); l.className = "live " + (state || ""); l.querySelector("span").textContent = text; l.title = "Preview: " + text; $("#paper").classList.toggle("busy", state === "busy"); }
 async function refresh(){
-  clearTimeout(timer); const my = ++seq; live("busy", "Wird gesetzt …");
+  clearTimeout(timer); const my = ++seq; live("busy", "Typesetting …");
   try { const r = await fetch("/api/pdf", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(payload())});
     if (!r.ok) throw new Error((await r.json()).detail);
     const blob = await r.blob(); if (my !== seq) return;
     if (lastUrl) URL.revokeObjectURL(lastUrl); lastUrl = URL.createObjectURL(blob);
-    $("#pdf").src = lastUrl + "#toolbar=0&navpanes=0&view=FitH"; $("#empty").hidden = true; live("", "Aktuell");
-  } catch (e) { if (my === seq) { live("err", "Fehler"); toast(e.message, true); } }
+    $("#pdf").src = lastUrl + "#toolbar=0&navpanes=0&view=FitH"; $("#empty").hidden = true; live("", "Up to date");
+  } catch (e) { if (my === seq) { live("err", "Error"); toast(e.message, true); } }
 }
-function fileName(ext){ const p = data.personal || {}; const kind = which === "cover" ? "Anschreiben" : "Lebenslauf";
+function fileName(ext){ const p = data.personal || {}; const kind = which === "cover" ? "Cover_letter" : "CV";
   return [kind, p.firstName, p.lastName].filter(Boolean).join("_") + "." + ext; }
 function dl(url, name){ const a = document.createElement("a"); a.href = url; a.download = name; a.click(); }
 $$("#whichSeg button").forEach(b => b.onclick = () => setWhich(b.dataset.which));
-$("#download").onclick = async () => { await refresh(); if (lastUrl) { dl(lastUrl, fileName("pdf")); toast("PDF heruntergeladen"); } };
+$("#download").onclick = async () => { await refresh(); if (lastUrl) { dl(lastUrl, fileName("pdf")); toast("PDF downloaded"); } };
 $("#dltex").onclick = async () => { const r = await fetch("/api/tex", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(payload())});
   dl(URL.createObjectURL(new Blob([await r.text()], {type:"text/plain"})), fileName("tex")); };
 $$("#langSeg button").forEach(b => b.onclick = () => { data.lang = b.dataset.lang; bindFields(); save(); refresh(); });
-$("#mobilePreview").onclick = () => { document.body.classList.toggle("show-preview");
-  $("#mobilePreview").textContent = document.body.classList.contains("show-preview") ? "Bearbeiten" : "Vorschau"; refresh(); };
 $("#openPdf").onclick = async () => { if (!lastUrl) await refresh(); if (lastUrl) window.open(lastUrl, "_blank"); };
 $("#emptySample").onclick = () => $("#loadSample").click();
 // Keyboard: Ctrl/Cmd+S downloads the PDF, Alt+Left/Right moves between steps.
@@ -761,16 +736,16 @@ document.addEventListener("keydown", e => {
 /* ---- data menu ---- */
 $("#menuBtn").onclick = e => { e.stopPropagation(); $("#menu").classList.toggle("open"); };
 document.addEventListener("click", e => { if (!e.target.closest("#menu")) $("#menu").classList.remove("open"); });
-$("#export").onclick = () => dl(URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], {type:"application/json"})), "bewerbung-daten.json");
+$("#export").onclick = () => dl(URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], {type:"application/json"})), "resume-data.json");
 $("#import").onchange = e => { const f = e.target.files[0]; if (!f) return;
   f.text().then(t => { const n = {...structuredClone(EMPTY), ...JSON.parse(t)}; n.personal ??= {};
     // A JSON without a photo/signature keeps the ones already uploaded, and shows them.
     if (!n.personal.photo && data.personal?.photo) { n.personal.photo = data.personal.photo; n.showPhoto = true; }
     if (!n.signature && data.signature) { n.signature = data.signature; n.showSignature = true; }
-    data = n; e.target.value = ""; save(); bindFields(); refresh(); toast("Daten geladen"); }); };
-$("#loadSample").onclick = async () => { if ((data.personal?.lastName || data.experience?.length) && !confirm("Aktuelle Daten durch das Beispiel ersetzen?")) return;
-  const s = await (await fetch("/static/sample.json")).json(); data = {...structuredClone(EMPTY), ...s, date: today()}; save(); bindFields(); refresh(); toast("Beispiel geladen"); };
-$("#reset").onclick = () => { if (!confirm("Alle Daten löschen?")) return; data = structuredClone(EMPTY); save(); bindFields(); refresh(); };
+    data = n; e.target.value = ""; save(); bindFields(); refresh(); toast("Data loaded"); }); };
+$("#loadSample").onclick = async () => { if ((data.personal?.lastName || data.experience?.length) && !confirm("Replace your current data with the sample?")) return;
+  const s = await (await fetch("/static/sample.json")).json(); data = {...structuredClone(EMPTY), ...s, date: today()}; save(); bindFields(); refresh(); toast("Sample loaded"); };
+$("#reset").onclick = () => { if (!confirm("Delete all data?")) return; data = structuredClone(EMPTY); save(); bindFields(); refresh(); };
 
 let toastT;
 function toast(msg, err){ const t = $("#toast"); t.textContent = msg; t.className = "toast show" + (err ? " err" : ""); clearTimeout(toastT); toastT = setTimeout(() => t.className = "toast", 3200); }

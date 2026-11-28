@@ -1,11 +1,11 @@
-# Bewerbung Studio
+# Resume Studio
 
-A small web app for job applications in Germany: fill in a form, pick a design, and get a LaTeX-typeset PDF resume (Lebenslauf) and cover letter (Anschreiben). A built-in AI helper, powered by Claude, can polish your wording, turn duties into achievement bullets, write a profile summary, draft a cover letter from a job ad, and translate between German and English.
+A desktop web app for job applications, with a focus on Germany: fill in a form, pick a design, and get a LaTeX-typeset PDF resume and cover letter. A built-in AI helper, powered by Claude, can polish your wording, turn duties into achievement bullets, write a profile summary, draft a cover letter from a job ad, and translate between German and English.
 
 ![Screenshot](screenshots/desktop.png)
 
 - 7 resume designs and 5 cover letter designs, including DIN 5008 letters and the open-source Awesome-CV, AltaCV and moderncv styles
-- German or English headings
+- English interface; the PDF headings can be English or German
 - Your data stays in your browser (localStorage) and can be exported and imported as JSON
 - Everything runs on your own machine in one Docker container
 
@@ -20,15 +20,15 @@ Install and run the resume app from https://github.com/jbrock007/resume-builder.
 1. Clone the repo into a folder named resume-builder and cd into it.
 2. Check that Docker is installed and running. If it isn't, tell me how to install
    Docker Desktop for my operating system and stop there.
-3. Build the image: docker build -t bewerbung .
+3. Build the image: docker build -t resume-studio .
 4. Ask me for my Anthropic API key (from https://console.anthropic.com/settings/keys).
    Save it in a file named .env in the repo as ANTHROPIC_API_KEY=<key>.
    Do not print the key back to me and do not commit .env.
    If I say I don't have one, skip this step: the app works without it, only the AI buttons are off.
-5. Start the app: docker run -d --name bewerbung -p 8000:8000 --env-file .env bewerbung
+5. Start the app: docker run -d --name resume-studio -p 8000:8000 --env-file .env resume-studio
    (leave out --env-file .env if there is no .env file).
 6. Wait a few seconds, check that http://localhost:8000 answers, and tell me to open it
-   in my browser and click "Beispiel laden" to load the example.
+   in my browser and click "Load sample" to load the example.
 If any step fails, show me the error and fix it before moving on.
 ```
 
@@ -41,28 +41,28 @@ You need [Docker Desktop](https://www.docker.com/products/docker-desktop/) (Wind
 ```bash
 git clone https://github.com/jbrock007/resume-builder.git
 cd resume-builder
-docker build -t bewerbung .
+docker build -t resume-studio .
 ```
 
 The first build downloads TeX Live and takes a few minutes. Then start the app:
 
 ```bash
 # with the AI helper
-docker run -d --name bewerbung -p 8000:8000 -e ANTHROPIC_API_KEY=sk-ant-... bewerbung
+docker run -d --name resume-studio -p 8000:8000 -e ANTHROPIC_API_KEY=sk-ant-... resume-studio
 
 # or without it (everything else works)
-docker run -d --name bewerbung -p 8000:8000 bewerbung
+docker run -d --name resume-studio -p 8000:8000 resume-studio
 ```
 
-Open http://localhost:8000 and click **Beispiel laden** to see an example.
+Open http://localhost:8000 and click **Load sample** to see an example.
 
 Useful commands:
 
 ```bash
-docker logs bewerbung        # see errors
-docker stop bewerbung        # stop the app
-docker start bewerbung       # start it again
-docker rm -f bewerbung       # remove the container (for example to change the API key)
+docker logs resume-studio        # see errors
+docker stop resume-studio        # stop the app
+docker start resume-studio       # start it again
+docker rm -f resume-studio       # remove the container (for example to change the API key)
 ```
 
 After pulling new code, rebuild the image and recreate the container.
@@ -109,10 +109,10 @@ mkdir -p .claude/skills && cp -r skills/resume-tailor .claude/skills/
 
 ### Use it
 
-1. **First time only: make your master profile.** In a new chat, attach your current CV (PDF or Word) or paste it, and say: *"Use the resume-tailor skill to build my master profile."* Check what Claude shows you, correct anything wrong, and save the file as `master.json`. If you already filled in the app, you can export it instead: *Daten → Daten als JSON speichern*.
+1. **First time only: make your master profile.** In a new chat, attach your current CV (PDF or Word) or paste it, and say: *"Use the resume-tailor skill to build my master profile."* Check what Claude shows you, correct anything wrong, and save the file as `master.json`. If you already filled in the app, you can export it instead: *Data → Save data as JSON*.
 2. **For each job:** attach `master.json` and paste the job ad (or its link or PDF), and say: *"Tailor my CV and cover letter for this job."*
 3. Claude gives you a file like `Schmidt_Siemens_DataEngineer.json` and a short report on keyword coverage and anything you should double-check.
-4. **Load it into the app:** open http://localhost:8000, click **Daten → JSON-Datei laden**, and pick the file. Pick a design and download the PDF. A photo and signature you uploaded before are kept.
+4. **Load it into the app:** open http://localhost:8000, click **Data → Load JSON file**, and pick the file. Pick a design and download the PDF. A photo and signature you uploaded before are kept.
 
 Loading a file replaces the rest of what is in the app, so export your current data first if you want to keep it.
 
