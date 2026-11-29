@@ -259,6 +259,16 @@ textarea{min-height:100px;resize:vertical;line-height:1.6}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .toast.err{background:var(--err)}
 
+/* AI settings dialog */
+.aidlg{border:1px solid var(--rule);border-radius:16px;padding:22px;max-width:460px;width:calc(100% - 32px);background:var(--panel);color:var(--ink);box-shadow:0 24px 48px -16px rgba(28,27,25,.35)}
+.aidlg::backdrop{background:rgba(28,27,25,.35)}
+.aidlg h3{margin:0 0 4px;font-size:17px}
+.aidlg p{margin:0 0 14px;color:var(--ink-3);font-size:13px;line-height:1.45}
+.aidlg label{display:block;font-size:12.5px;font-weight:600;margin:12px 0 5px}
+.aidlg select,.aidlg input{width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid var(--rule-2);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit}
+.aidlg .note{margin-top:8px;font-size:12.5px;color:var(--ink-3);line-height:1.45}
+.aidlg .note a{color:inherit}
+.aidlg .row{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
 /* data menu */
 .menu{position:relative}
 .menu-pop{position:absolute;right:0;top:calc(100% + 8px);background:var(--panel);border:1px solid var(--rule);border-radius:14px;box-shadow:0 24px 48px -16px rgba(28,27,25,.3);padding:6px;min-width:240px;z-index:30;opacity:0;transform:translateY(-4px) scale(.98);transform-origin:top right;pointer-events:none;transition:opacity .16s,transform .16s var(--ease)}
@@ -293,6 +303,7 @@ body{overflow-y:hidden}  /* the three columns scroll, the window never does vert
   <span class="saved" id="saved" title="Your data stays in this browser only"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg><span>Saved in this browser</span></span>
   <span class="hint" style="margin-left:6px">PDF headings</span>
   <div class="seg" id="langSeg" title="Language of the section headings inside the PDF (the website itself is English only)"><button data-lang="en">English</button><button data-lang="de">German</button></div>
+  <button class="iconbtn" id="aiBtn" title="Choose the AI and add your API key"><span aria-hidden="true">✦</span><span class="hide-sm" id="aiBtnLabel">AI</span></button>
   <div class="menu" id="menu">
     <button class="iconbtn" id="menuBtn" aria-haspopup="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span class="hide-sm">Data</span></button>
     <div class="menu-pop" role="menu">
@@ -480,6 +491,24 @@ body{overflow-y:hidden}  /* the three columns scroll, the window never does vert
   </section>
 </div>
 
+<dialog class="aidlg" id="aiDlg">
+  <form method="dialog" id="aiForm">
+    <h3>AI writing helper</h3>
+    <p>Pick an AI and paste your own API key. The key stays in this browser and is sent only with your AI requests. The server passes it to the AI provider and does not store it.</p>
+    <label for="aiProv">AI provider</label>
+    <select id="aiProv"></select>
+    <div class="note" id="aiNote"></div>
+    <label for="aiKey">API key</label>
+    <input id="aiKey" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your key here">
+    <label for="aiModel">Model (optional)</label>
+    <input id="aiModel" type="text" autocomplete="off" spellcheck="false">
+    <div class="row">
+      <button type="button" class="iconbtn ghost" id="aiForget">Forget key</button>
+      <button type="button" class="iconbtn" id="aiCancel">Cancel</button>
+      <button type="submit" class="iconbtn" id="aiSave" style="background:var(--ink);color:#fff;border-color:var(--ink)">Save</button>
+    </div>
+  </form>
+</dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -685,14 +714,55 @@ $$("[data-add]").forEach(b => b.onclick = () => { const n = b.dataset.add; data[
   setTimeout(() => $(`#list-${n} .entry.open input, #list-${n} .entry.open textarea`)?.focus(), 30); });
 
 /* ---- AI ---- */
+const AI_PROVIDERS = {
+  gemini:     {name:"Google Gemini (free tier)", model:"gemini-3.8-flash", keyUrl:"https://aistudio.google.com/apikey",
+               note:"Free tier with daily limits. Google may use free-tier prompts to improve its products, and the free tier may not be offered in the EU."},
+  mistral:    {name:"Mistral (free tier)", model:"mistral-small-latest", keyUrl:"https://console.mistral.ai/api-keys",
+               note:"French company, servers in the EU. The free plan has low rate limits and may use your prompts for training."},
+  groq:       {name:"Groq (free tier)", model:"openai/gpt-oss-120b", keyUrl:"https://console.groq.com/keys",
+               note:"Very fast open models with a free tier (rate limited)."},
+  openrouter: {name:"OpenRouter (free models)", model:"openrouter/free", keyUrl:"https://openrouter.ai/keys",
+               note:"'openrouter/free' picks a free model for you. Some free models log prompts. You can enter any other OpenRouter model id."},
+  deepseek:   {name:"DeepSeek (paid, cheap)", model:"deepseek-chat", keyUrl:"https://platform.deepseek.com/api_keys",
+               note:"Low prices, needs prepaid credit. Data is stored on servers in China."},
+  openai:     {name:"OpenAI (paid)", model:"gpt-5-mini", keyUrl:"https://platform.openai.com/api-keys",
+               note:"Needs a paid account."},
+  claude:     {name:"Claude by Anthropic (paid)", model:"claude-sonnet-5-5", keyUrl:"https://console.anthropic.com/settings/keys",
+               note:"Needs a paid account. Leave the key empty to use the server's key if one is set up."},
+};
+// Kept apart from the resume data, so the key never ends up in an exported JSON file.
+let ai = {provider:"gemini", keys:{}, models:{}};
+try { ai = {...ai, ...JSON.parse(localStorage.getItem("aisettings"))}; } catch {}
+if (!AI_PROVIDERS[ai.provider]) ai.provider = "gemini";
+function saveAI(){ try { localStorage.setItem("aisettings", JSON.stringify(ai)); } catch {} aiLabel(); }
+function aiLabel(){ $("#aiBtnLabel").textContent = "AI: " + AI_PROVIDERS[ai.provider].name.split(" (")[0].replace(/^Google |^Claude by Anthropic$/, m => m === "Google " ? "" : "Claude"); }
+const aiDlg = $("#aiDlg");
+$("#aiProv").innerHTML = Object.entries(AI_PROVIDERS).map(([k, p]) => `<option value="${k}">${p.name}</option>`).join("");
+function aiShow(p){ const P = AI_PROVIDERS[p];
+  $("#aiNote").innerHTML = ""; $("#aiNote").append(P.note + " ");
+  const a = document.createElement("a"); a.href = P.keyUrl; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Get a key"; $("#aiNote").append(a);
+  $("#aiKey").value = ai.keys[p] || ""; $("#aiModel").value = ai.models[p] || ""; $("#aiModel").placeholder = P.model; }
+function openAI(){ $("#aiProv").value = ai.provider; aiShow(ai.provider); aiDlg.showModal(); }
+$("#aiProv").onchange = e => aiShow(e.target.value);
+$("#aiBtn").onclick = openAI;
+$("#aiCancel").onclick = () => aiDlg.close();
+$("#aiForget").onclick = () => { const p = $("#aiProv").value; delete ai.keys[p]; $("#aiKey").value = ""; saveAI(); toast("Key removed from this browser."); };
+$("#aiForm").onsubmit = () => { const p = $("#aiProv").value; ai.provider = p;
+  const k = $("#aiKey").value.trim(), m = $("#aiModel").value.trim();
+  if (k) ai.keys[p] = k; else delete ai.keys[p];
+  if (m) ai.models[p] = m; else delete ai.models[p];
+  saveAI(); toast("AI settings saved."); };
+aiLabel();
 async function runAI(task, text, apply, btn){
   if (["polish","bullets","translate"].includes(task) && !text.trim()) return toast("Please enter some text first.", true);
+  if (!ai.keys[ai.provider] && ai.provider !== "claude") { toast("Pick an AI and add your API key first.", true); return openAI(); }
   btn.disabled = true;
   const lang = task === "translate" ? (data.lang === "de" ? "en" : "de") : data.lang;
   try {
     const r = await fetch("/api/ai", {method:"POST", headers:{"Content-Type":"application/json"},
-      body: JSON.stringify({task, text, lang, context:{resume: strip(data), jobAd: data.cover?.jobAd || ""}})});
-    const j = await r.json(); if (!r.ok) throw new Error(j.detail || r.statusText);
+      body: JSON.stringify({task, text, lang, context:{resume: strip(data), jobAd: data.cover?.jobAd || ""},
+        provider: ai.provider, model: ai.models[ai.provider] || "", apiKey: ai.keys[ai.provider] || ""})});
+    const j = await r.json(); if (!r.ok) throw new Error(typeof j.detail === "string" ? j.detail : r.statusText);
     apply(j.text); toast("Done. Please check it and adjust it in your own words.");
   } catch (e) { toast("Writing helper error: " + e.message, true); } finally { btn.disabled = false; }
 }
