@@ -1,6 +1,6 @@
 # Resume Studio
 
-A desktop web app for job applications, with a focus on Germany: fill in a form, pick a design, and get a LaTeX-typeset PDF resume and cover letter. A built-in AI helper, powered by Claude, can polish your wording, turn duties into achievement bullets, write a profile summary, draft a cover letter from a job ad, and translate between German and English.
+A desktop web app for job applications, with a focus on Germany: fill in a form, pick a design, and get a LaTeX-typeset PDF resume and cover letter. A built-in AI helper can polish your wording, turn duties into achievement bullets, write a profile summary, draft a cover letter from a job ad, and translate between German and English. You choose the AI (Gemini, Mistral, Groq, OpenRouter, DeepSeek, OpenAI or Claude) and paste your own API key in the page; several of these have free tiers.
 
 ![Screenshot](screenshots/desktop.png)
 
@@ -21,18 +21,14 @@ Install and run the resume app from https://github.com/jbrock007/resume-builder.
 2. Check that Docker is installed and running. If it isn't, tell me how to install
    Docker Desktop for my operating system and stop there.
 3. Build the image: docker build -t resume-studio .
-4. Ask me for my Anthropic API key (from https://console.anthropic.com/settings/keys).
-   Save it in a file named .env in the repo as ANTHROPIC_API_KEY=<key>.
-   Do not print the key back to me and do not commit .env.
-   If I say I don't have one, skip this step: the app works without it, only the AI buttons are off.
-5. Start the app: docker run -d --name resume-studio -p 8000:8000 --env-file .env resume-studio
-   (leave out --env-file .env if there is no .env file).
-6. Wait a few seconds, check that http://localhost:8000 answers, and tell me to open it
-   in my browser and click "Load sample" to load the example.
+4. Start the app: docker run -d --name resume-studio -p 8000:8000 resume-studio
+5. Wait a few seconds, check that http://localhost:8000 answers, and tell me to open it
+   in my browser, click "Load sample" to load the example, and click the "AI" button
+   at the top to pick an AI and paste my own API key.
 If any step fails, show me the error and fix it before moving on.
 ```
 
-Claude Code will do the steps, ask you for the API key, and tell you when the app is ready.
+Claude Code will do the steps and tell you when the app is ready.
 
 ## Install manually with Docker
 
@@ -47,10 +43,6 @@ docker build -t resume-studio .
 The first build downloads TeX Live and takes a few minutes. Then start the app:
 
 ```bash
-# with the AI helper
-docker run -d --name resume-studio -p 8000:8000 -e ANTHROPIC_API_KEY=sk-ant-... resume-studio
-
-# or without it (everything else works)
 docker run -d --name resume-studio -p 8000:8000 resume-studio
 ```
 
@@ -62,14 +54,28 @@ Useful commands:
 docker logs resume-studio        # see errors
 docker stop resume-studio        # stop the app
 docker start resume-studio       # start it again
-docker rm -f resume-studio       # remove the container (for example to change the API key)
+docker rm -f resume-studio       # remove the container
 ```
 
 After pulling new code, rebuild the image and recreate the container.
 
-### Getting an API key
+### Choosing the AI and getting an API key
 
-The AI buttons call the Claude API. Create a key at https://console.anthropic.com/settings/keys. Usage is billed by Anthropic to your account. The helper uses `claude-sonnet-5-5` by default; set `-e CLAUDE_MODEL=<model id>` to use another model. Your photo and signature are never sent to the API.
+Click **AI** at the top of the page, pick a provider, and paste your own key. The key is kept in your browser (not in exported JSON files) and is sent with each AI request; the server passes it on to the provider and does not store or log it. You can change the model id in the same dialog.
+
+| Provider | Cost | Get a key | Note |
+|---|---|---|---|
+| Google Gemini | free tier | https://aistudio.google.com/apikey | free-tier prompts may be used by Google; free tier may not be offered in the EU |
+| Mistral | free tier | https://console.mistral.ai/api-keys | EU company; free plan may use prompts for training |
+| Groq | free tier | https://console.groq.com/keys | fast open models, rate limited |
+| OpenRouter | free models | https://openrouter.ai/keys | default `openrouter/free` picks a free model; some free models log prompts |
+| DeepSeek | paid, cheap | https://platform.deepseek.com/api_keys | data stored in China |
+| OpenAI | paid | https://platform.openai.com/api-keys | |
+| Claude | paid | https://console.anthropic.com/settings/keys | |
+
+Free tiers and model names change often; check the provider's page. Your photo and signature are never sent to the AI.
+
+Optional: if you start the container with `-e ANTHROPIC_API_KEY=sk-ant-...`, users who pick Claude and leave the key empty use that server key (and `-e CLAUDE_MODEL=<model id>` sets the default Claude model).
 
 ## Run without Docker (for development)
 
@@ -79,7 +85,6 @@ You need Python 3.11+ and TeX Live with XeLaTeX. On Debian or Ubuntu:
 sudo apt install texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended \
   texlive-lang-german texlive-xetex lmodern tex-gyre
 pip install -r requirements.txt
-export ANTHROPIC_API_KEY=sk-ant-...   # optional, only for the AI buttons
 uvicorn app:app --reload
 ```
 
@@ -89,7 +94,7 @@ The extra fonts the templates need are bundled in `texmf/`, and the app points T
 
 ## No API key? Let Claude write it with the resume-tailor skill
 
-The AI buttons in the app need an Anthropic API key. If you don't have one, you can do the writing in a normal Claude chat (claude.ai or Claude Code) instead, using the skill in [`skills/resume-tailor`](skills/resume-tailor). You give Claude your CV and a job ad; it writes a tailored CV and cover letter and hands you one JSON file that you load into the app.
+The AI buttons in the app need an API key from one of the providers above. If you don't want one, you can do the writing in a normal Claude chat (claude.ai or Claude Code) instead, using the skill in [`skills/resume-tailor`](skills/resume-tailor). You give Claude your CV and a job ad; it writes a tailored CV and cover letter and hands you one JSON file that you load into the app.
 
 The skill follows strict rules: it only uses facts from your own CV, mirrors the job ad's keywords for applicant tracking systems (ATS), and avoids phrases that make letters sound AI-written. It comes with `check_application.py`, which checks the JSON format, banned phrases and keyword coverage.
 
@@ -148,11 +153,11 @@ Loading a file replaces the rest of what is in the app, so export your current d
 
 ## AI helper (`POST /api/ai`)
 
-Tasks: `polish`, `bullets` (job duties to achievement bullets), `summary` (profile from your resume data), `cover` (letter body from your resume and a job ad), `translate` (German and English).
+Body: `task`, `text`, `lang`, `context`, `provider` (`gemini`, `mistral`, `groq`, `openrouter`, `deepseek`, `openai`, `claude`), `model` (optional) and `apiKey`. Tasks: `polish`, `bullets` (job duties to achievement bullets), `summary` (profile from your resume data), `cover` (letter body from your resume and a job ad), `translate` (German and English).
 
 ## Before putting it on the internet
 
-This is built for running on your own machine. There are no user accounts and no rate limit on the AI endpoint, so anyone who can reach the server can spend your API credit. Add both before hosting it publicly.
+This is built for running on your own machine. There are no user accounts and no rate limit on the AI endpoint; add both before hosting it publicly. Users bring their own AI keys, but if you set a server `ANTHROPIC_API_KEY`, anyone who can reach the server can spend that credit. Serve the app over HTTPS, since keys are sent with each request.
 
 ## Credits and licenses
 
