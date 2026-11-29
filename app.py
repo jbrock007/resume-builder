@@ -4,19 +4,22 @@ Endpoints
   GET  /            -> the single-page frontend (static/index.html)
   POST /api/pdf     -> render a LaTeX template with the user's data and return the PDF
   POST /api/tex     -> same, but return the .tex source (for people who want to tweak it)
-  POST /api/ai      -> ask Claude to help write or polish a piece of text
+  POST /api/ai      -> ask the user's chosen AI (with their own key) to help write or polish a piece of text
 
 Run:  pip install -r requirements.txt && uvicorn app:app --reload
-Needs pdflatex (TeX Live) on the PATH and ANTHROPIC_API_KEY in the environment.
+Needs pdflatex (TeX Live) on the PATH. ANTHROPIC_API_KEY in the environment is optional (fallback for Claude).
 """
+import utils.session
 import base64
+import json
 import os
 import re
 import subprocess
 import tempfile
+import urllib.error
+import urllib.request
 from pathlib import Path
 
-import anthropic
 from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse, PlainTextResponse, Response
@@ -172,9 +175,19 @@ def compile_pdf(source: str, folder: Path, engine: str = "pdflatex") -> bytes:
     return pdf.read_bytes()
 
 
-# ---------------------------------------------------------------- Claude helper
-MODEL = os.environ.get("CLAUDE_MODEL", "claude-sonnet-5-5")
-_client = None
+# ---------------------------------------------------------------- AI helper
+# The user picks a provider in the web page and pastes their own API key. The key travels with each request,
+# is used once for the call to that provider and is never stored or logged here.
+# All providers except Claude speak the OpenAI chat-completions format.
+PROVIDERS = {
+    "gemini":     dict(url="https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", model="gemini-3.8-flash"),
+    "mistral":    dict(url="https://api.mistral.ai/v1/chat/completions", model="mistral-small-latest"),
+    "groq":       dict(url="https://api.groq.com/openai/v1/chat/completions", model="openai/gpt-oss-120b"),
+    "openrouter": dict(url="https://openrouter.ai/api/v1/chat/completions", model="openrouter/free"),
+    "deepseek":   dict(url="https://api.deepseek.com/chat/completions", model="deepseek-chat"),
+    "openai":     dict(url="https://api.openai.com/v1/chat/completions", model="gpt-5-mini"),
+    "claude":     dict(url="https://api.anthropic.com/v1/messages", model=os.environ.get("CLAUDE_MODEL", "claude-sonnet-5-5")),
+}
 
 SYSTEM = (
     "You are an expert career coach for the German job market. You help applicants write resume (Lebenslauf) "
@@ -202,15 +215,47 @@ class AIRequest(BaseModel):
     text: str = ""
     lang: str = "de"
     context: dict | None = None   # resume data and/or job ad, for 'summary' and 'cover'
+    provider: str = "claude"
+    model: str = ""               # empty = the provider's default
+    apiKey: str = ""              # the user's own key; empty = server key from the environment (Claude only)
+
+    def __repr__(self):           # keep the key out of any traceback or debug print
+        return f"AIRequest(task={self.task!r}, provider={self.provider!r})"
+    __str__ = __repr__
 
 
-def ask_claude(req: AIRequest) -> str:
-    global _client
+def _post_json(url: str, body: dict, headers: dict) -> dict:
+    req = urllib.request.Request(url, json.dumps(body).encode(), {"Content-Type": "application/json", **headers})
+    try:
+        with urllib.request.urlopen(req, timeout=90) as r:
+            return json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        try:
+            err = json.loads(e.read())
+            err = err[0] if isinstance(err, list) and err else err
+            detail = err.get("error", err) if isinstance(err, dict) else err
+            detail = detail.get("message", "") if isinstance(detail, dict) else str(detail)
+        except Exception:
+            detail = ""
+        if e.code in (401, 403):
+            raise HTTPException(401, "The API key was not accepted. Please check it in AI settings.")
+        if e.code == 429:
+            raise HTTPException(429, "Rate limit or free quota reached at the AI provider. Wait a moment or pick another AI.")
+        raise HTTPException(502, f"AI error ({e.code}) {str(detail)[:300]}".strip())
+    except (urllib.error.URLError, TimeoutError):
+        raise HTTPException(502, "Could not reach the AI service.")
+
+
+def ask_ai(req: AIRequest) -> str:
     if req.task not in TASKS:
         raise HTTPException(400, "Unknown task")
-    if not os.environ.get("ANTHROPIC_API_KEY"):
-        raise HTTPException(503, "The AI helper is not set up: ANTHROPIC_API_KEY is missing on the server.")
-    _client = _client or anthropic.Anthropic()
+    prov = PROVIDERS.get(req.provider)
+    if not prov:
+        raise HTTPException(400, "Unknown AI provider")
+    key = req.apiKey.strip() or (os.environ.get("ANTHROPIC_API_KEY", "") if req.provider == "claude" else "")
+    if not key:
+        raise HTTPException(400, "Please add your API key in AI settings first.")
+    model = req.model.strip() or prov["model"]
     language = "English" if req.lang == "en" else "German"
     ctx = req.context or {}
     # Drop images before sending resume data to the model.
@@ -224,25 +269,30 @@ def ask_claude(req: AIRequest) -> str:
         prompt += f"\n<job_ad>\n{ctx['jobAd']}\n</job_ad>\n"
     if req.text:
         prompt += f"\n<text>\n{req.text}\n</text>\n"
-    try:
-        msg = _client.beta.messages.create(
-            model=MODEL,
-            max_tokens=4000,
-            output_config={"effort": "low"},     # short writing tasks: low effort keeps cost down
-            betas=["server-side-fallback-2026-07-01"],
-            fallbacks="default",
-            system=SYSTEM,
-            messages=[{"role": "user", "content": prompt}],
-        )
-    except anthropic.RateLimitError:
-        raise HTTPException(429, "The AI helper is busy, please try again in a moment.")
-    except anthropic.APIStatusError as e:
-        raise HTTPException(502, f"AI error ({e.status_code})")
-    except anthropic.APIConnectionError:
-        raise HTTPException(502, "Could not reach the AI service.")
-    if msg.stop_reason == "refusal":
-        raise HTTPException(422, "The AI helper could not help with this text.")
-    return "".join(b.text for b in msg.content if b.type == "text").strip()
+
+    if req.provider == "claude":
+        r = _post_json(prov["url"], dict(model=model, max_tokens=4000, system=SYSTEM,
+                                         messages=[{"role": "user", "content": prompt}]),
+                       {"x-api-key": key, "anthropic-version": "2023-06-01"})
+        if r.get("stop_reason") == "refusal":
+            raise HTTPException(422, "The AI helper could not help with this text.")
+        out = "".join(b.get("text", "") for b in r.get("content", []) if b.get("type") == "text")
+    else:
+        headers = {"Authorization": f"Bearer {key}"}
+        if req.provider == "openrouter":
+            headers["X-Title"] = "Resume Studio"
+        r = _post_json(prov["url"], dict(model=model, messages=[{"role": "system", "content": SYSTEM},
+                                                               {"role": "user", "content": prompt}]), headers)
+        try:
+            out = r["choices"][0]["message"].get("content") or ""
+        except (KeyError, IndexError, TypeError):
+            out = ""
+        if isinstance(out, list):    # some APIs return content parts
+            out = "".join(p.get("text", "") for p in out if isinstance(p, dict))
+    out = re.sub(r"<think>.*?</think>", "", out, flags=re.S).strip()   # reasoning models sometimes inline their thoughts
+    if not out:
+        raise HTTPException(502, "The AI returned no text. Try again or pick another model.")
+    return out
 
 
 # ---------------------------------------------------------------- routes
@@ -276,4 +326,4 @@ def tex_source(req: RenderRequest):
 
 @app.post("/api/ai")
 def ai(req: AIRequest):
-    return {"text": ask_claude(req)}
+    return {"text": ask_ai(req)}
