@@ -288,6 +288,29 @@ textarea{min-height:100px;resize:vertical;line-height:1.6}
 
 /* ---------- desktop only (no phone layout by request) ---------- */
 html,body{min-width:1180px}
+
+/* chat panel */
+.app.chat{grid-template-columns:240px minmax(0,1fr) minmax(0,1fr) 370px}
+#chat{display:none;flex-direction:column;min-height:0;background:var(--panel);border-left:1px solid var(--rule)}
+.app.chat #chat{display:flex}
+#chat header{padding:14px 16px 10px;display:flex;align-items:center;gap:8px}
+#chat header b{font-size:15px;flex:1}
+#chat details{margin:0 16px 8px;font-size:12.5px}
+#chat details summary{cursor:pointer;color:var(--ink-3)}
+#chat details textarea{width:100%;box-sizing:border-box;height:110px;margin-top:6px;padding:8px 10px;border:1px solid var(--rule-2);border-radius:10px;font:inherit;font-size:12.5px;resize:vertical;background:var(--panel);color:var(--ink)}
+#chatLog{flex:1;overflow-y:auto;padding:6px 16px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:92%;padding:9px 12px;border-radius:14px;font-size:13.5px;line-height:1.5;white-space:pre-wrap;word-wrap:break-word}
+.msg.user{align-self:flex-end;background:var(--accent);color:#fff;border-bottom-right-radius:4px}
+.msg.bot{align-self:flex-start;background:var(--ground);border-bottom-left-radius:4px}
+.msg.err{background:#FDECEA;color:#8a1c12}
+.edit{margin-top:8px;padding:8px 10px;background:var(--panel);border:1px solid var(--accent-line);border-radius:10px;font-size:12.5px;white-space:pre-wrap}
+.edit small{display:block;color:var(--ink-3);margin-bottom:4px}
+.edit button{margin-top:6px}
+.chips{padding:0 16px 6px;display:flex;gap:6px;flex-wrap:wrap}
+.chips button{font:inherit;font-size:12px;padding:4px 10px;border-radius:99px;border:1px solid var(--accent-line);background:var(--accent-soft);color:var(--ink);cursor:pointer}
+#chatForm{display:flex;gap:8px;padding:10px 16px 14px;border-top:1px solid var(--rule)}
+#chatIn{flex:1;resize:none;height:44px;padding:9px 10px;border:1px solid var(--rule-2);border-radius:10px;font:inherit;font-size:13.5px;background:var(--panel);color:var(--ink)}
+@media (max-width:1100px){.app.chat{grid-template-columns:minmax(0,1fr) 340px}.app.chat #steps,.app.chat #preview{display:none}}
 body{overflow-y:hidden}  /* the three columns scroll, the window never does vertically */
 @media (max-width:1280px){.app{grid-template-columns:224px minmax(0,1fr) minmax(0,1fr)}#form{padding:30px 28px 0}.step .lbl small,.keys,.pager .where{display:none}.saved span{display:none}}
 @media (min-width:1600px){.app{grid-template-columns:284px minmax(0,1fr) minmax(0,1.1fr)}.page,.pager{max-width:720px}.paper{max-width:700px}#form{padding:44px 56px 0}}
@@ -303,6 +326,7 @@ body{overflow-y:hidden}  /* the three columns scroll, the window never does vert
   <span class="saved" id="saved" title="Your data stays in this browser only"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg><span>Saved in this browser</span></span>
   <span class="hint" style="margin-left:6px">PDF headings</span>
   <div class="seg" id="langSeg" title="Language of the section headings inside the PDF (the website itself is English only)"><button data-lang="en">English</button><button data-lang="de">German</button></div>
+  <button class="iconbtn" id="chatBtn" title="Ask the AI about this resume and the job">Chat</button>
   <button class="iconbtn" id="aiBtn" title="Choose the AI and add your API key"><span aria-hidden="true">✦</span><span class="hide-sm" id="aiBtnLabel">AI</span></button>
   <div class="menu" id="menu">
     <button class="iconbtn" id="menuBtn" aria-haspopup="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span class="hide-sm">Data</span></button>
@@ -489,6 +513,13 @@ body{overflow-y:hidden}  /* the three columns scroll, the window never does vert
       <iframe id="pdf" title="PDF preview"></iframe>
     </div></div>
   </section>
+  <aside id="chat" aria-label="AI chat">
+    <header><b>Ask about your resume</b><button class="iconbtn ghost" id="chatClear" title="Clear the conversation">Clear</button><button class="iconbtn ghost" id="chatClose" title="Close">✕</button></header>
+    <details id="jdBox"><summary>Job description <span id="jdState"></span></summary><textarea id="jdText" placeholder="Paste the job ad here. The AI reads it with every question."></textarea></details>
+    <div id="chatLog"></div>
+    <div class="chips" id="chips"></div>
+    <form id="chatForm"><textarea id="chatIn" placeholder="Ask anything, e.g. how well do I fit this job?" rows="2"></textarea><button class="btn accent" id="chatSend">Send</button></form>
+  </aside>
 </div>
 
 <dialog class="aidlg" id="aiDlg">
@@ -819,6 +850,63 @@ $("#reset").onclick = () => { if (!confirm("Delete all data?")) return; data = s
 
 let toastT;
 function toast(msg, err){ const t = $("#toast"); t.textContent = msg; t.className = "toast show" + (err ? " err" : ""); clearTimeout(toastT); toastT = setTimeout(() => t.className = "toast", 3200); }
+
+/* ---- AI chat panel ---- */
+const chat = {msgs: []};
+try { chat.msgs = JSON.parse(localStorage.getItem("chathist")) || []; } catch {}
+const saveChat = () => { try { localStorage.setItem("chathist", JSON.stringify(chat.msgs.slice(-40))); } catch {} };
+const CHIPS = ["How well do I fit this job?", "Which keywords from the ad am I missing?", "Tailor my profile summary to this job", "What are my weakest points?"];
+$("#chips").innerHTML = ""; CHIPS.forEach(c => { const b = document.createElement("button"); b.type = "button"; b.textContent = c;
+  b.onclick = () => { $("#chatIn").value = c; sendChat(); }; $("#chips").append(b); });
+function jdSync(){ $("#jdText").value = data.cover?.jobAd || ""; $("#jdState").textContent = data.cover?.jobAd ? "· added" : "· none yet"; if (!data.cover?.jobAd) $("#jdBox").open = true; }
+$("#jdText").oninput = e => { set("cover.jobAd", e.target.value); $("#jdState").textContent = e.target.value ? "· added" : "· none yet";
+  const o = document.querySelector('#form [data-k="cover.jobAd"]'); if (o) o.value = e.target.value; };
+function openChat(on){ $(".app").classList.toggle("chat", on); if (on) { jdSync(); renderChat(); $("#chatIn").focus(); } }
+$("#chatBtn").onclick = () => openChat(!$(".app").classList.contains("chat"));
+$("#chatClose").onclick = () => openChat(false);
+$("#chatClear").onclick = () => { chat.msgs = []; saveChat(); renderChat(); };
+
+// Pull the ```edits [...]``` block out of an answer: returns {text, edits}
+function parseEdits(t){
+  const m = t.match(/```edits\s*([\s\S]*?)```/); let edits = [];
+  if (m) { try { const a = JSON.parse(m[1]); if (Array.isArray(a)) edits = a.filter(e => e && typeof e.path === "string" && typeof e.value === "string"); } catch {} }
+  return {text: t.replace(/```edits[\s\S]*?(```|$)/, "").trim(), edits};
+}
+function editOk(path){ const top = path.split(".")[0]; return (top in EMPTY) && !["photo","signature","date","lang","accent","resumeTemplate","coverTemplate"].includes(path) && !/(^|\.)photo$/.test(path) && top !== "signature"; }
+function renderChat(){
+  const log = $("#chatLog"); log.innerHTML = "";
+  if (!chat.msgs.length) log.insertAdjacentHTML("beforeend", `<div class="msg bot">Hi! I can see your resume and the job description (paste it above). Ask me anything. When I suggest a change you can apply it with one click and watch the preview update.</div>`);
+  chat.msgs.forEach(m => {
+    const d = document.createElement("div"); d.className = "msg " + (m.role === "user" ? "user" : m.err ? "bot err" : "bot");
+    if (m.role === "user" || m.err) d.textContent = m.content;
+    else { const {text, edits} = parseEdits(m.content); d.append(text);
+      edits.filter(e => editOk(e.path)).forEach(e => { const box = document.createElement("div"); box.className = "edit";
+        const old = get(e.path); box.innerHTML = `<small>Change <b></b></small><div class="new"></div>`;
+        box.querySelector("b").textContent = e.path; box.querySelector(".new").textContent = e.value;
+        const b = document.createElement("button"); b.className = "iconbtn"; b.textContent = old === e.value ? "Applied" : "Apply to resume"; b.disabled = old === e.value;
+        b.onclick = () => { set(e.path, e.value); bindFields(); refresh(); b.textContent = "Applied"; b.disabled = true; toast("Applied. The preview is updating."); };
+        box.append(b); d.append(box); }); }
+    log.append(d); });
+  log.scrollTop = log.scrollHeight;
+}
+async function sendChat(){
+  const inp = $("#chatIn"), q = inp.value.trim(); if (!q) return;
+  if (!ai.keys[ai.provider] && ai.provider !== "claude") { toast("Pick an AI and add your API key first.", true); return openAI(); }
+  inp.value = ""; chat.msgs.push({role:"user", content:q}); saveChat(); renderChat();
+  const wait = document.createElement("div"); wait.className = "msg bot"; wait.textContent = "Thinking …"; $("#chatLog").append(wait); $("#chatLog").scrollTop = 1e9;
+  $("#chatSend").disabled = true;
+  try {
+    const history = chat.msgs.filter(m => !m.err).map(({role, content}) => ({role, content}));
+    const r = await fetch("/api/chat", {method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({messages: history, resume: strip(data), jobAd: data.cover?.jobAd || "",
+        provider: ai.provider, model: ai.models[ai.provider] || "", apiKey: ai.keys[ai.provider] || ""})});
+    const j = await r.json(); if (!r.ok) throw new Error(typeof j.detail === "string" ? j.detail : r.statusText);
+    chat.msgs.push({role:"assistant", content:j.text});
+  } catch (e) { chat.msgs.push({role:"assistant", content:"Error: " + e.message, err:true}); }
+  finally { $("#chatSend").disabled = false; saveChat(); renderChat(); }
+}
+$("#chatForm").onsubmit = e => { e.preventDefault(); sendChat(); };
+$("#chatIn").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendChat(); } };
 
 bindFields(); go(0); setWhich("resume");
 </script>
