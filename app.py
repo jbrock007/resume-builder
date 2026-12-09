@@ -9,6 +9,7 @@ Endpoints
 Run:  pip install -r requirements.txt && uvicorn app:app --reload
 Needs pdflatex (TeX Live) on the PATH. ANTHROPIC_API_KEY in the environment is optional (fallback for Claude).
 """
+import utils.session
 import base64
 import json
 import os
@@ -30,7 +31,8 @@ RESUME_TEMPLATES = {"lebenslauf", "modern", "compact", "awesome", "altacv", "mod
 COVER_TEMPLATES = {"din_b", "din_a", "modern_letter", "awesome_letter", "moderncv_letter"}
 XELATEX_TEMPLATES = {"awesome", "awesome_letter"}   # Awesome-CV needs fontspec
 # Third-party classes (templates/vendor) and the extra fonts they need (texmf/) are found through these paths.
-TEX_ENV = {**os.environ, "TEXINPUTS": f".:{BASE / 'templates' / 'vendor'}//:", "TEXMFHOME": str(BASE / "texmf")}
+TEX_ENV = {**os.environ, "TEXINPUTS": os.pathsep.join([".", f"{BASE / 'templates' / 'vendor'}//", ""]),
+           "TEXMFHOME": str(BASE / "texmf")}
 
 # ---------------------------------------------------------------- LaTeX helpers
 _LATEX_SPECIALS = {
@@ -269,19 +271,22 @@ def ask_ai(req: AIRequest) -> str:
     if req.text:
         prompt += f"\n<text>\n{req.text}\n</text>\n"
 
-    if req.provider == "claude":
-        r = _post_json(prov["url"], dict(model=model, max_tokens=4000, system=SYSTEM,
-                                         messages=[{"role": "user", "content": prompt}]),
+    return call_llm(req.provider, key, model, SYSTEM, [{"role": "user", "content": prompt}])
+
+
+def call_llm(provider: str, key: str, model: str, system: str, messages: list[dict]) -> str:
+    prov = PROVIDERS[provider]
+    if provider == "claude":
+        r = _post_json(prov["url"], dict(model=model, max_tokens=4000, system=system, messages=messages),
                        {"x-api-key": key, "anthropic-version": "2023-06-01"})
         if r.get("stop_reason") == "refusal":
             raise HTTPException(422, "The AI helper could not help with this text.")
         out = "".join(b.get("text", "") for b in r.get("content", []) if b.get("type") == "text")
     else:
         headers = {"Authorization": f"Bearer {key}"}
-        if req.provider == "openrouter":
+        if provider == "openrouter":
             headers["X-Title"] = "Resume Studio"
-        r = _post_json(prov["url"], dict(model=model, messages=[{"role": "system", "content": SYSTEM},
-                                                               {"role": "user", "content": prompt}]), headers)
+        r = _post_json(prov["url"], dict(model=model, messages=[{"role": "system", "content": system}] + messages), headers)
         try:
             out = r["choices"][0]["message"].get("content") or ""
         except (KeyError, IndexError, TypeError):
@@ -292,6 +297,53 @@ def ask_ai(req: AIRequest) -> str:
     if not out:
         raise HTTPException(502, "The AI returned no text. Try again or pick another model.")
     return out
+
+
+CHAT_SYSTEM = (
+    "You are a career coach inside a resume builder, chatting with the applicant. You can see their current resume "
+    "data (JSON) and the job description they pasted, both given in the first message and refreshed with every turn. "
+    "Answer questions about fit, gaps, wording and keywords, concisely and honestly. Never invent facts, employers, "
+    "numbers or qualifications. Reply in the language the user writes in.\n"
+    "If the user asks you to change the resume, or you propose a concrete change, include ONE fenced block at the end:\n"
+    "```edits\n[{\"path\": \"summary\", \"value\": \"new text\"}]\n```\n"
+    "Each edit sets one field using a dotted path into the resume JSON, e.g. \"summary\", \"personal.title\", "
+    "\"experience.0.bullets\" (bullets are one string, one bullet per line), \"skills.2.items\", \"interests\". "
+    "Use the exact indexes of the data you were given. Replace whole fields only, and only propose edits the user "
+    "asked for or would clearly want; explain them briefly in plain text before the block."
+)
+
+
+class ChatRequest(BaseModel):
+    messages: list[dict]          # [{role: user|assistant, content: str}]
+    resume: dict | None = None
+    jobAd: str = ""
+    provider: str = "claude"
+    model: str = ""
+    apiKey: str = ""
+
+    def __repr__(self):
+        return f"ChatRequest(provider={self.provider!r})"
+    __str__ = __repr__
+
+
+def chat_ai(req: ChatRequest) -> str:
+    prov = PROVIDERS.get(req.provider)
+    if not prov:
+        raise HTTPException(400, "Unknown AI provider")
+    key = req.apiKey.strip() or (os.environ.get("ANTHROPIC_API_KEY", "") if req.provider == "claude" else "")
+    if not key:
+        raise HTTPException(400, "Please add your API key in AI settings first.")
+    resume = {k: v for k, v in (req.resume or {}).items() if k != "signature"}
+    if "personal" in resume:
+        resume["personal"] = {k: v for k, v in resume["personal"].items() if k != "photo"}
+    msgs = [{"role": m["role"], "content": str(m.get("content", ""))} for m in req.messages[-20:]
+            if m.get("role") in ("user", "assistant") and str(m.get("content", "")).strip()]
+    if not msgs or msgs[-1]["role"] != "user":
+        raise HTTPException(400, "No question to answer")
+    context = (f"<resume_data>\n{json.dumps(resume, ensure_ascii=False)}\n</resume_data>\n"
+               f"<job_description>\n{req.jobAd.strip() or '(none pasted yet)'}\n</job_description>\n\n")
+    msgs[-1] = {"role": "user", "content": context + msgs[-1]["content"]}   # always the freshest resume
+    return call_llm(req.provider, key, req.model.strip() or prov["model"], CHAT_SYSTEM, msgs)
 
 
 # ---------------------------------------------------------------- routes
@@ -326,3 +378,8 @@ def tex_source(req: RenderRequest):
 @app.post("/api/ai")
 def ai(req: AIRequest):
     return {"text": ask_ai(req)}
+
+
+@app.post("/api/chat")
+def chat(req: ChatRequest):
+    return {"text": chat_ai(req)}
