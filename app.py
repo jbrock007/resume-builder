@@ -9,6 +9,7 @@ Endpoints
 Run:  pip install -r requirements.txt && uvicorn app:app --reload
 Needs pdflatex (TeX Live) on the PATH. ANTHROPIC_API_KEY in the environment is optional (fallback for Claude).
 """
+import utils.transport
 import utils.session
 import base64
 import json

@@ -29,6 +29,8 @@
 \makecvfooter{}{((( p.firstName|tex ))) ((( p.lastName|tex )))~~~·~~~((( 'Anschreiben' if lang == 'de' else 'Cover letter' )))}{}
 \makelettertitle
 \begin{cvletter}
+((= Awesome-CV prints the salutation without ending the paragraph; end it so the body starts on its own line. =))
+{}\par\smallskip
 ((* for para in c.body|paragraphs *))
 ((( para )))
 

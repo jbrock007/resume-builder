@@ -25,6 +25,18 @@
   {\small\color{accent}\bfseries #2}\hfill{\small\color{soft}#4}\par}
 \newcommand{\icon}[1]{{\color{accent}\footnotesize #1}\hspace{3pt}}
 \begin{document}
+((= Education is a macro so graduates can show it first (data key educationFirst). =))
+((* macro education() *))
+((* if d.education *))
+\csection{((( L.education )))}
+((* for e in d.education *))
+\centry{((( e.degree|tex )))}{((( e.school|tex )))}{((( e.from|tex ))) -- ((( e.to|tex if e.to else L.today )))}{((( e.location|tex )))}
+((* if e.details *)){\vspace{2pt}\small ((( e.details|tex )))}\par((* endif *))
+((* if not loop.last *))\vspace{4pt}((* endif *))
+
+((* endfor *))
+((* endif *))
+((* endmacro *))
 \raggedright
 ((= Header =))
 \noindent
@@ -48,6 +60,7 @@
 \csection{((( L.profile )))}
 ((( d.summary|tex )))\par
 ((* endif *))
+((* if d.educationFirst *))((( education() )))((* endif *))
 ((* if d.skills *))
 ((= Skills early: recruiters scan here first. Plain comma text keeps ATS parsers happy. =))
 \csection{((( 'Key skills' if lang == 'en' else 'Kernkompetenzen' )))}
@@ -75,15 +88,7 @@
 
 ((* endfor *))
 ((* endif *))
-((* if d.education *))
-\csection{((( L.education )))}
-((* for e in d.education *))
-\centry{((( e.degree|tex )))}{((( e.school|tex )))}{((( e.from|tex ))) -- ((( e.to|tex if e.to else L.today )))}{((( e.location|tex )))}
-((* if e.details *)){\vspace{2pt}\small ((( e.details|tex )))}\par((* endif *))
-((* if not loop.last *))\vspace{4pt}((* endif *))
-
-((* endfor *))
-((* endif *))
+((* if not d.educationFirst *))((( education() )))((* endif *))
 ((* set extras = (d.certifications or []) + (d.awards or []) *))
 ((* if extras *))
 \csection{((( L.awards if d.awards else L.certs )))}
