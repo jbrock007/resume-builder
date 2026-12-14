@@ -137,6 +137,7 @@ Loading a file replaces the rest of what is in the app, so export your current d
 |---|---|
 | `lebenslauf` | Classic German tabular CV: photo top right, personal details, dates on the left, place, date and signature at the end |
 | `modern` | Two columns, coloured sidebar, round photo |
+| `clean` | One column, recruiter and ATS friendly, about two pages, skills near the top |
 | `compact` | Fits a lot on one page, small photo optional |
 | `awesome` | Awesome-CV by posquit0 (XeLaTeX), elegant, round photo |
 | `altacv` | AltaCV by LianTze Lim, two columns with skill tags |
