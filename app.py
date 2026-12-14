@@ -27,7 +27,7 @@ from jinja2 import Environment, FileSystemLoader, ChainableUndefined
 from pydantic import BaseModel
 
 BASE = Path(__file__).parent
-RESUME_TEMPLATES = {"lebenslauf", "modern", "compact", "awesome", "altacv", "moderncv_classic", "moderncv_banking"}
+RESUME_TEMPLATES = {"clean", "lebenslauf", "modern", "compact", "awesome", "altacv", "moderncv_classic", "moderncv_banking"}
 COVER_TEMPLATES = {"din_b", "din_a", "modern_letter", "awesome_letter", "moderncv_letter"}
 XELATEX_TEMPLATES = {"awesome", "awesome_letter"}   # Awesome-CV needs fontspec
 # Third-party classes (templates/vendor) and the extra fonts they need (texmf/) are found through these paths.

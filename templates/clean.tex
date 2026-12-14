@@ -1,0 +1,114 @@
+((= Clean one-column CV built for recruiters: reads top to bottom, dates on the right, skills as plain text (ATS-safe), about two pages. pdfLaTeX + Lato. =))
+\documentclass[10pt,a4paper]{article}
+\usepackage[a4paper,left=1.8cm,right=1.8cm,top=1.3cm,bottom=1.5cm,footskip=0.7cm]{geometry}
+\pdfmapfile{+fontawesome5.map}\pdfmapfile{+lato.map}
+((* include '_preamble.tex' *))
+\usepackage[default]{lato}
+\usepackage{fontawesome5}
+\usepackage{tabularx,needspace,fancyhdr,lastpage,microtype}
+\definecolor{ink}{HTML}{222222}
+\definecolor{soft}{HTML}{6B6B6B}
+\color{ink}
+\linespread{1.04}\hyphenpenalty=10000\exhyphenpenalty=10000
+\hypersetup{pdftitle={((( p.firstName|tex ))) ((( p.lastName|tex ))) -- ((( L.cv )))},pdfauthor={((( p.firstName|tex ))) ((( p.lastName|tex )))}}
+\setlist[itemize]{leftmargin=1.05em,itemsep=0.6pt,topsep=2pt,parsep=0pt,label={\color{accent}\scriptsize\raisebox{0.15ex}{\textbullet}}}
+((= Name and page number in a quiet footer, so a printed page 2 is never orphaned. =))
+\pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\scriptsize\color{soft}((( p.firstName|tex ))) ((( p.lastName|tex ))) \,·\, ((( L.cv )))}
+\fancyfoot[R]{\scriptsize\color{soft}\thepage\,/\,\pageref{LastPage}}
+((= Section title: small caps in accent colour with a hairline to the margin. Never left alone at a page bottom. =))
+\newcommand{\csection}[1]{\par\needspace{4\baselineskip}\vspace{7pt}%
+  {\color{accent}\bfseries\large\MakeUppercase{#1}}\hspace{6pt}{\color{accent!35}\leaders\hrule height 0.6pt\hfill\kern0pt}\par\vspace{3pt}}
+((= Entry: bold role with date on the right, then organisation and place in a second line. =))
+\newcommand{\centry}[4]{\par\needspace{3\baselineskip}\noindent
+  {\bfseries #1}\hfill{\small\color{soft}#3}\par\noindent
+  {\small\color{accent}\bfseries #2}\hfill{\small\color{soft}#4}\par}
+\newcommand{\icon}[1]{{\color{accent}\footnotesize #1}\hspace{3pt}}
+\begin{document}
+((= Education is a macro so graduates can show it first (data key educationFirst). =))
+((* macro education() *))
+((* if d.education *))
+\csection{((( L.education )))}
+((* for e in d.education *))
+\centry{((( e.degree|tex )))}{((( e.school|tex )))}{((( e.from|tex ))) -- ((( e.to|tex if e.to else L.today )))}{((( e.location|tex )))}
+((* if e.details *)){\vspace{2pt}\small ((( e.details|tex )))}\par((* endif *))
+((* if not loop.last *))\vspace{4pt}((* endif *))
+
+((* endfor *))
+((* endif *))
+((* endmacro *))
+\raggedright
+((= Header =))
+\noindent
+\begin{minipage}[c]{\dimexpr\linewidth-((( '2.9cm' if photo else '0cm' )))}
+{\fontsize{26}{28}\selectfont\bfseries ((( p.firstName|tex ))) {\color{accent}((( p.lastName|tex )))}}\par\vspace{5pt}
+((* if p.title *)){\large\color{soft}((( p.title|tex )))}\par\vspace{7pt}((* endif *))
+{\small
+((* set parts = [] *))
+((* if p.phone *))((* set _ = parts.append('\\mbox{\\icon{\\faPhone*}' ~ p.phone|tex ~ '}') *))((* endif *))
+((* if p.email *))((* set _ = parts.append('\\mbox{\\icon{\\faEnvelope}\\href{mailto:' ~ p.email|tex ~ '}{' ~ p.email|tex ~ '}}') *))((* endif *))
+((* if p|addr *))((* set _ = parts.append('\\mbox{\\icon{\\faMapMarker*}' ~ p|addr ~ '}') *))((* endif *))
+((* if p.linkedin *))((* set _ = parts.append('\\mbox{\\icon{\\faLinkedin}\\href{https://' ~ p.linkedin.replace('https://','')|tex ~ '}{' ~ p.linkedin.replace('https://','')|tex ~ '}}') *))((* endif *))
+((* if p.website *))((* set _ = parts.append('\\mbox{\\icon{\\faGithub}\\href{https://' ~ p.website.replace('https://','')|tex ~ '}{' ~ p.website.replace('https://','')|tex ~ '}}') *))((* endif *))
+((( parts|join('\\hspace{12pt plus 4pt} ') )))\par
+((* if p.birthDate or p.nationality *))\vspace{2pt}{\color{soft}((* if p.birthDate *))((( L.born ))): ((( p.birthDate|tex )))((* if p.birthPlace *)) in ((( p.birthPlace|tex )))((* endif *))((* endif *))((* if p.birthDate and p.nationality *))\hspace{12pt}((* endif *))((* if p.nationality *))((( L.nationality ))): ((( p.nationality|tex )))((* endif *))}\par((* endif *))
+}
+\end{minipage}((* if photo *))\hfill\begin{minipage}[c]{2.6cm}\includegraphics[width=2.6cm,height=3.2cm,keepaspectratio=false]{((( photo )))}\end{minipage}((* endif *))
+\par\vspace{4pt}{\color{accent}\rule{\linewidth}{1.2pt}}\par
+
+((* if d.summary *))
+\csection{((( L.profile )))}
+((( d.summary|tex )))\par
+((* endif *))
+((* if d.educationFirst *))((( education() )))((* endif *))
+((* if d.skills *))
+((= Skills early: recruiters scan here first. Plain comma text keeps ATS parsers happy. =))
+\csection{((( 'Key skills' if lang == 'en' else 'Kernkompetenzen' )))}
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}X@{}}
+((* for s in d.skills *))((( s.category|tex ))) & ((( s['items']|tags|join(', ') ))) \\
+((* endfor *))
+\end{tabularx}}\par
+((* endif *))
+((* if d.experience *))
+\csection{((( L.experience )))}
+((* for e in d.experience *))
+\centry{((( e.position|tex )))}{((( e.company|tex )))}{((( e.from|tex ))) -- ((( e.to|tex if e.to else L.today )))}{((( e.location|tex )))}
+((* if e.bullets|lines *))\begin{itemize}((* for b in e.bullets|lines *))\item ((( b )))((* endfor *))\end{itemize}((* endif *))
+((* if not loop.last *))\vspace{4pt}((* endif *))
+
+((* endfor *))
+((* endif *))
+((* if d.projects *))
+\csection{((( L.projects )))}
+((* for e in d.projects *))
+\centry{((( e.name|tex )))}{((( e.context|tex )))}{((( e|period )))}{((( e.link|tex )))}
+((* if e.bullets|lines *))\begin{itemize}((* for b in e.bullets|lines *))\item ((( b )))((* endfor *))\end{itemize}((* endif *))
+((* if not loop.last *))\vspace{4pt}((* endif *))
+
+((* endfor *))
+((* endif *))
+((* if not d.educationFirst *))((( education() )))((* endif *))
+((* set extras = (d.certifications or []) + (d.awards or []) *))
+((* if extras *))
+\csection{((( L.awards if d.awards else L.certs )))}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X@{\hspace{8pt}}r@{}}
+((* for c in extras *))((( c.name|tex ))) & {\small\color{soft}((( c.date|tex )))}\\[2pt]
+((* endfor *))
+\end{tabularx}\par
+((* endif *))
+((* if d.languages or d.interests *))
+\csection{((( L.languages )))((* if d.interests *)) \& ((( L.interests )))((* endif *))}
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}X@{}}
+((* if d.languages *))((( L.languages ))) & ((* for l in d.languages *))((( l.name|tex ))) {\color{soft}((( '(' ~ l.level|tex ~ ')' )))}((* if not loop.last *)),\hspace{6pt}((* endif *))((* endfor *)) \\
+((* endif *))
+((* if d.interests *))((( L.interests ))) & ((( d.interests|tex ))) \\
+((* endif *))
+\end{tabularx}}\par
+((* endif *))
+((* if d.showSignature *))
+\vspace{0.8cm}
+((( d.place|tex ))), ((( d.date|tex )))\hfill((* if signature *))\raisebox{-0.3\height}{\includegraphics[height=1cm]{((( signature )))}}((* else *))\rule{5cm}{0.4pt}((* endif *))
+((* endif *))
+\end{document}
